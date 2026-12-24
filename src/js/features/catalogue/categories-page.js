@@ -1,6 +1,6 @@
 // ═══ Catalogue — vue Catégories (page plein écran : sidebar + panel) ═══
 // Éclaté de catalogue.js (refacto-archi) — logique strictement identique.
-import { state, getCategoryName, trackViewedItem } from '../../core/state.js';
+import { state, getCategoryName, getCategoryFilterIds, trackViewedItem } from '../../core/state.js';
 import { escapeHtml } from '../../utils/escape-html.js';
 import { thumb } from '../../utils/images.js';
 import { fetchParentCategoriesRanked, fetchTopPopularSubcategories, fetchSubcategoriesByPopularity } from '../../api/api.js';
@@ -95,7 +95,15 @@ export function renderCategoriesSidebar() {
     if (!sidebar) return;
     const featuredActive = categoriesPageState.selectedParentId === 'featured' ? ' active' : '';
     let html = `<button type="button" class="categories-sidebar-item${featuredActive}" data-parent-id="featured">✨ En vedette</button>`;
-    categoriesPageState.parents.forEach(cat => {
+    // Catégories sans produit masquées (audit 2026-12-24), uniquement quand
+    // le catalogue est chargé pour ne pas vider la sidebar au démarrage.
+    const visibleParents = state.products.length
+        ? categoriesPageState.parents.filter(cat => {
+            const ids = new Set((getCategoryFilterIds(cat.id) || [cat.id]).map(String));
+            return state.products.some(p => p.category_id && ids.has(String(p.category_id)));
+        })
+        : categoriesPageState.parents;
+    visibleParents.forEach(cat => {
         const id = String(cat.id);
         const active = categoriesPageState.selectedParentId === id ? ' active' : '';
         const icon = cat.icon ? `${escapeHtml(cat.icon)} ` : '';

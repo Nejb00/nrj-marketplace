@@ -44,6 +44,31 @@ test('fuzzySearch trie les résultats et exclut les scores nuls', () => {
   assert.equal(results[0].id, 1);
 });
 
+test('un best-seller/nouveau sans rapport ne ressort pas (régression audit 2026-12-24)', () => {
+  const horsSujet = {
+    id: 99,
+    name: 'Sandales mixtes',
+    category_name: 'Chaussures',
+    popularity_score: 999,
+    created_at: new Date().toISOString(),
+  };
+  assert.equal(calculateSearchScore('lampe', horsSujet), 0);
+  const results = fuzzySearch('lampe', [
+    horsSujet,
+    { id: 100, name: 'Lampe solaire pliable' },
+  ]);
+  assert.deepEqual(results.map(p => p.id), [100]);
+});
+
+test('le bonus best-seller départage toujours les produits pertinents', () => {
+  const pertinent = { id: 101, name: 'Lampe solaire' };
+  const pertinentPopulaire = { id: 102, name: 'Lampe solaire', popularity_score: 999 };
+  assert.ok(
+    calculateSearchScore('lampe', pertinentPopulaire) >
+    calculateSearchScore('lampe', pertinent)
+  );
+});
+
 test('fuzzySearch retourne une liste vide pour une requête vide', () => {
   assert.deepEqual(fuzzySearch('   ', [{ id: 1, name: 'Produit' }]), []);
 });

@@ -83,8 +83,13 @@ export function calculateSearchScore(query, product) {
         }
     }
 
-    if (isBestSeller(product)) score += 15;
-    if (isFresh(product)) score += 10;
+    // Bonus popularité/nouveauté uniquement en départage de produits
+    // pertinents : sans score de base, ils feraient remonter des produits
+    // sans rapport avec la recherche (audit 2026-12-24).
+    if (score > 0) {
+        if (isBestSeller(product)) score += 15;
+        if (isFresh(product)) score += 10;
+    }
 
     return score;
 }
