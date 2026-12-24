@@ -77,7 +77,8 @@ export async function openProductModal(pid, initialSelection = null) {
     modalCtx.sc = document.getElementById('modalCarouselScroll');
     modalCtx.dc = document.getElementById('modalCarouselDots');
 
-    // ── En-tête (prix, MOQ, description, badges) ──
+    // ── En-tête (titre, prix, MOQ, description, badges) ──
+    document.getElementById('modalProductName').textContent = p.name || '';
     document.getElementById('modalPrice').textContent = formatPrice(modalCtx.uPrice);
     document.getElementById('modalMoq').textContent = `Minimum d'achat : ${modalCtx.moq} pièce(s)`;
     document.getElementById('modalTotal').textContent = `Total minimum : ${formatPrice(modalCtx.uPrice * modalCtx.moq)}`;

@@ -52,7 +52,7 @@ export async function trackPopularity(productId, points) {
     try {
         await ensurePopularityAuth();
         const { error } = await fetchWithTimeout(
-            supabase.rpc('increment_popularity', { product_id: productId, amount: points })
+            supabaseClient.rpc('increment_popularity', { product_id: productId, amount: points })
         );
         if (error) console.warn('Erreur tracking popularité:', error);
     } catch (err) {
