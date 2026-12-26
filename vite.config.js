@@ -30,8 +30,13 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
-        admin: resolve(import.meta.dirname, 'admin.html')
+        admin: resolve(import.meta.dirname, 'admin.html'),
+        produit3d: resolve(import.meta.dirname, 'produit-3d.html')
       },
+      // Prototype produit 3D : Three.js est chargé via CDN (importmap dans
+      // produit-3d.html), donc externe au bundle. À retirer quand "three"
+      // deviendra une vraie dépendance npm.
+      external: ['three', /^three\/addons\//],
       output: {
         manualChunks(id) {
           if (id.includes('node_modules/@supabase/supabase-js')) return 'supabase';
