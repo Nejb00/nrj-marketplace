@@ -216,14 +216,6 @@
       "githubSha": "3dc8db46e700f210066c00f055683608a3b5fd41",
       "driveMd5": "88a82fb3be5ffafda7e165b4ddb50e24"
     },
-    "README.fr.md": {
-      "githubSha": "25eb13ef41b1a0188c1115cd50f13bbff282542f",
-      "driveMd5": "71f03ff96b9e45ebf6639aca631c2d66"
-    },
-    "README.md": {
-      "githubSha": "de361b7a6bb23d8b9ae633878292c16e37743002",
-      "driveMd5": "1b421ecf2ae9904bee86dd2b89a98821"
-    },
     "admin.html": {
       "githubSha": "3e3c78e0d1b0cfb5a40252cc31892974c48e389e",
       "driveMd5": "87791236eac679905b4e002f62e76d2a"
@@ -337,12 +329,12 @@
       "driveMd5": "1d11f3235143922414fc312066d835eb"
     },
     "package-lock.json": {
-      "githubSha": "287f1d5e6cb5a5faa5fbc0f0c813c1441606e178",
-      "driveMd5": "ace245c5593d0332e77aec552d5fb0b1"
+      "githubSha": "95e7762083e9498caef6a14980c9668a395f8c6a",
+      "driveMd5": "f318e0e4739f759afa9eafe26f3aaa25"
     },
     "package.json": {
-      "githubSha": "3dbcb8ec52e4323ae8e3b755b0b6f6f5935f9f63",
-      "driveMd5": "08365b71219452f9b11635d5e2dfc258"
+      "githubSha": "830064f21f0c82febb8014dd85ff568c20e2dfc8",
+      "driveMd5": "c5d26eebdc3ee80061d0504e55a4bb0c"
     },
     "playwright.config.mjs": {
       "githubSha": "dfb351151661876d0bc1d2b0d2e6d19991bb6f85",
@@ -1472,6 +1464,14 @@
       "githubSha": "42b0ede613f06d5e0bc4283f079c4fb4794b4b60",
       "driveMd5": "a0018480fe3228e3c20d7a620cc6ba1f"
     },
+    "README.md": {
+      "githubSha": "de361b7a6bb23d8b9ae633878292c16e37743002",
+      "driveMd5": "1b421ecf2ae9904bee86dd2b89a98821"
+    },
+    "README.fr.md": {
+      "githubSha": "25eb13ef41b1a0188c1115cd50f13bbff282542f",
+      "driveMd5": "71f03ff96b9e45ebf6639aca631c2d66"
+    },
     "supabase/migrations/20261007023500_admin_variant_graph_rpc.sql": {
       "githubSha": "578794c21172487ad16ed3217dcc8aa855de750a",
       "driveMd5": "584f1adbc2128557402efcd1df822a90"
@@ -1489,5 +1489,5 @@
       "driveMd5": "80d2a92f245667fbf5a8de53ceba0af1"
     }
   },
-  "updatedAt": "2026-10-24T21:16:55.636Z"
+  "updatedAt": "2026-12-28T12:56:47.087Z"
 }
