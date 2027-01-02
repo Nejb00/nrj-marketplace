@@ -17,6 +17,7 @@ import {
 } from './modal-state.js';
 import { buildCarousel } from './modal-carousel.js';
 import { updateTotal } from './modal-total.js';
+import { runHeroOpen, rememberOrigin, HERO_NAME } from './modal-hero-transition.js';
 import { initOptionsPanel, ensureOptionsPanelListeners, setStickyAddedState } from './modal-options-sheet.js';
 import { bindHeaderActions, bindStickyActions } from './modal-actions.js';
 import { renderRecommendations } from './modal-recommendations.js';
@@ -199,7 +200,7 @@ function showDescriptionError(pid, generation) {
     }, { once: true });
 }
 
-export async function openProductModal(pid, initialSelection = null) {
+export async function openProductModal(pid, initialSelection = null, originEl = null) {
     let p = state.products.find((pr) => pr.id === pid);
     if (!p) return;
 
@@ -209,16 +210,67 @@ export async function openProductModal(pid, initialSelection = null) {
 
     state.currentProductId = pid;
 
+    // Mémoriser l'origine héros si une carte a été tapée (product-card /
+    // rec-card). click-delegation passe l'élément carte ; sans origine →
+    // repli feuille (ouverture depuis panier, historique, etc.).
+    if (originEl) rememberOrigin(pid, originEl);
+
     // Données complètes déjà en cache → ouverture directe sans skeleton.
     const fullProductCached = productDetailsCache.get(pid);
     const displayProduct = fullProductCached || p;
     const showSkeleton = !fullProductCached;
 
-    // 1. Rendu optimiste immédiat avec les données catalogue, puis ouverture.
-    // Sans cache, le rendu du panneau d'options est différé à
-    // l'enrichissement (étape 3) pour tenir l'ouverture quasi instantanée.
-    renderProduct(displayProduct, { initialSelection, showSkeleton, deferOptionsPanel: !fullProductCached });
-    openModalUI(p);
+    // Première slide vidéo ? → repli (pas de héros sur une vidéo, fondu/feuille).
+    const isVideoFirst = !!(p.video_url && String(p.video_url).trim());
+
+    const originImg = originEl
+        ? originEl.tagName === 'IMG'
+            ? originEl
+            : originEl.querySelector('img')
+        : null;
+
+    const useHero = !!originEl && !!originImg && !isVideoFirst;
+    const modal = document.getElementById('productModal');
+    const findTargetImg = () => {
+        const sc = document.getElementById('modalCarouselScroll');
+        const first = sc ? sc.querySelector('.carousel-item') : null;
+        if (!first || first.classList.contains('carousel-item--video')) return null;
+        return first.querySelector('img') || null;
+    };
+
+    // Rendu complet de la fiche : exécuté dans le callback de la View
+    // Transition si héros, sinon directement (repli).
+    const applyUpdate = () => {
+        renderProduct(displayProduct, { initialSelection, showSkeleton, deferOptionsPanel: !fullProductCached });
+        openModalUI(p);
+        // Le nom 'nrj-hero' quitte l'image source et rejoint l'image cible
+        // (première image du carrousel fiche) dans ce même callback :
+        // jamais deux éléments nommés dans le nouvel état.
+        if (originImg) originImg.style.viewTransitionName = '';
+        const targetImg = findTargetImg();
+        if (targetImg) targetImg.style.viewTransitionName = HERO_NAME;
+        // Transition héros en cours : la feuille est déjà à sa position
+        // finale, elle ne joue pas sa translation 0.28s.
+        modal.classList.add('hero-transition');
+    };
+
+    let heroLaunched = false;
+    if (useHero) {
+        try {
+            heroLaunched = runHeroOpen({ originImg, applyUpdate, findTargetImg });
+        } catch {
+            heroLaunched = false;
+        }
+    }
+
+    if (!heroLaunched) {
+        // Repli (pas de startViewTransition, prefers-reduced-motion, source
+        // absente / non chargée / hors viewport, slide vidéo, transition déjà
+        // en cours) : comportement actuel, feuille et modale raccourcies
+        // à 280 ms en base CSS.
+        renderProduct(displayProduct, { initialSelection, showSkeleton, deferOptionsPanel: !fullProductCached });
+        openModalUI(p);
+    }
 
     // 2. Tracking et recommandations hors chemin critique, après la
     // première frame : l'ouverture et le premier paint passent avant.

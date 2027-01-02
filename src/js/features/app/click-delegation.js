@@ -62,7 +62,7 @@ document.addEventListener('click', e => {
   const removeBtn = e.target.closest('[data-action="cart-remove"]'); if (removeBtn) { e.stopPropagation(); removeCartItemAnimated(parseInt(removeBtn.dataset.index), removeBtn.closest('.cart-item')); return; }
   const incBtn = e.target.closest('[data-action="cart-increase"]'); if (incBtn) { changeQty(parseInt(incBtn.dataset.index), 1); return; }
   const decBtn = e.target.closest('[data-action="cart-decrease"]'); if (decBtn) { changeQty(parseInt(decBtn.dataset.index), -1); return; }
-  const recCard = e.target.closest('.rec-card'); if (recCard) { recCard.classList.remove('product-card--pressed'); openProductModal(parseInt(recCard.dataset.productId)); return; }
+  const recCard = e.target.closest('.rec-card'); if (recCard) { recCard.classList.remove('product-card--pressed'); openProductModal(parseInt(recCard.dataset.productId), null, recCard); return; }
   const catCard = e.target.closest('.category-card'); if (catCard) {
     const catId = catCard.dataset.category;
     const label = getCategoryName(catId) || catId;
@@ -76,7 +76,7 @@ document.addEventListener('click', e => {
   const card = e.target.closest('.product-card');
   if (card && !e.target.closest('.product-card-add') && !e.target.closest('.fav-icon') && !e.target.closest('.product-edit-btn')) {
     card.classList.remove('product-card--pressed');
-    openProductModal(parseInt(card.dataset.productId));
+    openProductModal(parseInt(card.dataset.productId), null, card);
   }
 });
 

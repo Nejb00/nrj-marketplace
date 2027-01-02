@@ -10,7 +10,7 @@
     flex-direction: column; 
     justify-content: flex-end;
     opacity: 0; 
-    transition: opacity 0.35s ease; 
+    transition: opacity 0.28s ease; 
     pointer-events: none; 
 }
 .product-modal.open { 
@@ -35,10 +35,47 @@
     box-shadow: var(--nrj-shadow-floating);
 
     transform: translateY(100%);
-    transition: transform 0.5s cubic-bezier(0.22, 1.18, 0.36, 1);
+    transition: transform 0.28s cubic-bezier(0.22, 1.18, 0.36, 1);
 }
 .product-modal.open .modal-sheet { 
     transform: translateY(0); 
+}
+
+/* ═══ Animation héros — View Transitions ═══
+   Pendant une transition héros, la feuille .modal-sheet ne joue PAS
+   sa translation : elle est déjà à sa position finale, sans transition.
+   La modale n'a pas de transition non plus (le fondu racine est géré par
+   ::view-transition(root)).
+   Classe posée par modal-hero-transition.js, retirée après la transition. */
+#productModal.hero-transition {
+    transition: none !important;
+}
+#productModal.hero-transition .modal-sheet {
+    transform: translateY(0) !important;
+    transition: none !important;
+}
+
+/* View Transitions — pseudo-éléments héros nrj-hero.
+   Durée 280 ms, courbe douce. Jamais deux éléments nommés simultanément
+   (pose/retrait gérés par modal-hero-transition.js).
+   Seul le pseudo cible est peint pendant le mouvement : l'image de la carte
+   grandit vers la fiche à l'ouverture, et retourne dans sa carte à la
+   fermeture (l'autre côté est effacé par fondu). */
+::view-transition-group(nrj-hero) {
+    animation-duration: 280ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(nrj-hero),
+::view-transition-new(nrj-hero) {
+    animation-duration: 280ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    object-fit: cover;    /* distorsion limitée carte cover -> fiche */
+}
+/* Fondu court du reste de la page pendant la transition héros. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 150ms;
+    animation-timing-function: ease-out;
 }
 
 /* Poignée de traction (drag-to-close en JS) */
@@ -893,7 +930,9 @@ body.options-panel-open { overflow: hidden; }
     .options-panel,
     .options-panel-backdrop,
     .option-color-card,
-    .option-size-btn {
+    .option-size-btn,
+    .modal-sheet,
+    .product-modal {
         transition: none !important;
     }
     .modal-desc-skeleton-line {
