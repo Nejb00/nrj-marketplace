@@ -7,6 +7,7 @@ import { showSearchDropdown, hideSearchDropdown } from '../../services/search-dr
 import { switchToSearchView } from '../search/search-view.js';
 
 let searchDebounceTimer = null;
+let catalogueDebounceTimer = null;
 
 const searchInput = document.getElementById('searchInput');
 const searchClear = document.getElementById('searchClear');
@@ -17,7 +18,11 @@ if (searchInput) {
     clearTimeout(searchDebounceTimer);
     searchDebounceTimer = setTimeout(() => showSearchDropdown(v), 300);
     state.searchQuery = v;
-    refreshCatalogue();
+    // Débounce : renderInitialProducts diffère l'ajout des cartes de 100 ms ;
+    // un refresh par frappe empilait les rendus et dupliquait les cartes
+    // (révélé par la saisie desktop, l'input étant masqué en mobile).
+    clearTimeout(catalogueDebounceTimer);
+    catalogueDebounceTimer = setTimeout(() => refreshCatalogue(), 250);
   });
 
   searchInput.addEventListener('focus', function() { showSearchDropdown(this.value.trim()); });

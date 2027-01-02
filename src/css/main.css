@@ -11,6 +11,7 @@
    sont consolidés dans product-card.css, variables du thème incluses. */
 @import './components/product-modal.css';
 @import './layout/navigation.css';
+@import './components/header-desktop.css';
 @import './components/account.css';
 @import './components/cart-admin.css';
 @import './components/search-view.css';

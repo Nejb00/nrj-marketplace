@@ -1,0 +1,203 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+   HEADER DESKTOP — façon Temu, à partir de 1024px.
+   Mobile (< 1024px) : tout ce bloc est display:none ; le header mobile et la
+   nav bas restent strictement inchangés. Un seul DOM, une seule logique.
+   Aucune couleur en dur : uniquement var(--*) et rgba() noir/blanc.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+ /* Hors média query : masqué sur mobile, rien ne bouge en dessous de 1024px. */
+.header-logo-desktop,
+.header-actions-desktop {
+    display: none;
+}
+
+/* Dropdown suggestions restauré dans le DOM : jamais visible en mobile,
+   même après un redimensionnement desktop -> mobile dropdown ouvert. */
+@media (max-width: 1023.98px) {
+    #searchDropdown {
+        display: none !important;
+    }
+}
+
+@media (min-width: 1024px) {
+    /* ── Ligne 1 du header : logo | recherche centrée | actions ── */
+    .search-bubble-full {
+        display: grid;
+        grid-template-columns: minmax(140px, 1fr) minmax(320px, 640px) minmax(320px, 1fr);
+        align-items: center;
+        gap: 1rem;
+        max-width: var(--nrj-content-max);   /* 1240px */
+        margin: 0 auto;
+        padding: 0.6rem var(--nrj-page-gutter);
+    }
+
+    /* Logo NRJ à gauche : texte gras, accent orange sur NRJ, jamais de retour à la ligne */
+    .header-logo-desktop {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.35rem;
+        color: var(--text);
+        font-weight: 700;
+        font-size: 1.15rem;
+        text-decoration: none;
+        white-space: nowrap;
+        justify-self: start;
+    }
+    .header-logo-desktop:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 30%, transparent);
+        border-radius: var(--nrj-radius-sm);
+    }
+    .header-logo-desktop .logo-word {
+        color: var(--primary);
+        font-weight: 800;
+    }
+    .header-logo-desktop .logo-label {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        font-weight: 600;
+    }
+
+    /* ── Champ de recherche affiché en dur sur desktop ──
+       L'attribut [hidden] reste dans le HTML ; ce CSS le surmonte (spécificité
+       égale à #searchInput[hidden] de search-bar.css, mais cette feuille est
+       importée après). #searchInput garde ses bindings vivants (search-bar-bindings.js). */
+    #tapToSearch {
+        display: none;
+    }
+
+    .search-bubble-full #searchInput {
+        display: block;            /* affiche l'input malgré l'attribut [hidden] */
+        flex: 1;
+        min-width: 0;
+        height: var(--nrj-control-min);   /* 44px */
+        background: color-mix(in srgb, var(--surface) 70%, transparent);
+        border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+        border-radius: var(--nrj-radius-pill);
+        padding: 0 1rem;
+        color: var(--text);
+        font: inherit;
+        font-size: 0.9rem;
+        outline: none;
+        transition: border-color var(--nrj-motion-base) var(--nrj-ease-standard),
+                    box-shadow var(--nrj-motion-base) var(--nrj-ease-standard);
+    }
+    .search-bubble-full #searchInput::placeholder {
+        color: var(--text-secondary);
+        opacity: 0.85;
+    }
+    .search-bubble-full #searchInput:focus-visible {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+
+    .search-bubble-full .search-bar-container {
+        width: 100%;
+        max-width: 640px;
+        margin: 0;
+        padding: 0;
+        justify-self: center;
+    }
+
+    /* Dropdown suggestions sous le champ, aligné sur le conteneur recherche */
+    .search-bubble-full #searchDropdown {
+        left: 0;
+        right: 0;
+        top: calc(100% + 0.5rem);
+        z-index: 300;
+    }
+    /* La couche recherche (et son dropdown) passe au-dessus des rangées filtres */
+    .header-fixed > .search-bubble-full {
+        z-index: 2;
+    }
+
+    /* ── Actions à droite : icône + libellé, >= 44px ── */
+    .header-actions-desktop {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        justify-self: end;
+    }
+
+    .header-action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        height: var(--nrj-control-min);
+        min-width: var(--nrj-control-min);
+        padding: 0 0.9rem;
+        border-radius: var(--nrj-radius-pill);
+        border: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
+        background: color-mix(in srgb, var(--surface) 60%, transparent);
+        color: var(--text);
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        text-decoration: none;     /* le lien Favoris partage ce style */
+        position: relative;        /* ancrage du badge panier sur le bouton panier */
+        transition: background var(--nrj-motion-fast) var(--nrj-ease-standard),
+                    border-color var(--nrj-motion-fast) var(--nrj-ease-standard),
+                    color var(--nrj-motion-fast) var(--nrj-ease-standard);
+        -webkit-tap-highlight-color: transparent;
+    }
+    .header-action-btn svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        fill: currentColor;
+    }
+    .header-action-btn:hover {
+        color: var(--primary);
+        border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+        background: color-mix(in srgb, var(--primary) 12%, transparent);
+    }
+    .header-action-btn:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+
+    /* Badge panier : ancré en haut à droite du bouton (position:relative dessus) */
+    #headerCartBadge {
+        top: -7px;
+        right: -9px;
+    }
+
+    /* ── Rangées filtres centrées, contenues en 1240px ── */
+    #filterBar,
+    #quickFilters {
+        max-width: var(--nrj-content-max);
+        margin-left: auto;
+        margin-right: auto;
+    }
+    /* safe center : centré si ça tient, sinon défilement accessible dès le
+       premier élément (justify-content:center seul rognerait la gauche). */
+    #filterBar {
+        justify-content: center;
+        justify-content: safe center;
+    }
+    #quickFilters {
+        justify-content: center;
+        justify-content: safe center;
+    }
+
+    /* ── Nav bas masquée sur desktop (pas de double navigation) ── */
+    .main-nav {
+        display: none;
+    }
+
+    /* La nav bas ayant disparu, on réduit le padding-bas du corps :
+       navigation.css le fixe à 84px + safe-area pour la pill flottante ;
+       base.css définit var(--nav-height) (56px), suffisant sans la nav. */
+    body {
+        padding-bottom: var(--nav-height);
+    }
+
+    /* ── Bulles de sous-catégories centrées sous la barre centrée ── */
+    .header-fixed .subcategory-bubbles {
+        width: min(var(--nrj-content-max), 100%);
+        max-width: var(--nrj-content-max);
+        margin: 0 auto;
+    }
+}
