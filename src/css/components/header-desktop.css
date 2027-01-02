@@ -231,6 +231,78 @@
     #productsGrid {
         grid-template-columns: repeat(5, 1fr) !important;
     }
+
+    /* ══════════════════════════════════════════════════════════════════════════
+       NRJ-DES (Exaucé) — chips filtres rapides sur la rangée 1 du header PC,
+       juste à droite du logo « NRJ Marketplace ».
+
+       Pourquoi 1280px : à 1024px il ne reste que ~957px utiles, insuffisant
+       pour tenir logo + chips + recherche ≥ 320px + actions sur une ligne.
+       À partir de 1280px la grille de la rangée 1 réserve 486px à gauche
+       (logo 118px + écart 14px + chips compactes ~353px) et la recherche ne
+       descend jamais sous 320px. Entre 1024 et 1279px, ce bloc ne s'applique
+       pas : les chips restent dans leur rangée actuelle (repli propre) et le
+       mobile < 1024px reste strictement inchangé (ce fichier y est
+       display:none).
+
+       Pourquoi position:absolute : ZÉRO changement DOM. #quickFilters reste
+       enfant de .header-fixed tel quel dans le HTML ; il sort simplement du
+       flux, donc la rangée chips actuelle se referme et le header devient
+       plus bas. Le spacer suit tout seul : smart-header.js observe
+       #headerFixed via un ResizeObserver et répercute offsetHeight sur
+       #headerSpacer et --header-height. C'est voulu.
+
+       position:absolute (et z-index:3) l'emportent sur
+       .header-fixed > * { position:relative; z-index:1 } de base.css car
+       #quickFilters est un ID (spécificité supérieure). z-index:3 place les
+       chips au-dessus de .search-bubble-full (z-index:2, qui contient
+       #searchDropdown à z-index:300 dans son propre contexte d'empilement) et
+       sans conflit avec .subcategory-bubbles (top:100%, sous le header, aucun
+       chevauchement géométrique avec top:12px). Les chips restent cliquables.
+       ═════════════════════════════════════════════════════════════════════════ */
+
+    /* Rangée 1 : 486px réservés à gauche (logo + chips), recherche ≥ 320px.
+       width:100% : sans lui, la grille se resserre en fit-content (colonnes
+       fixe/1fr/auto) et tout le bloc glisse de ~11px vers le centre, ce qui
+       réduisait l'écart logo/chips à 4px au lieu des 14px visés (mesuré). */
+    .search-bubble-full {
+        width: 100%;
+        grid-template-columns: 486px minmax(320px, 1fr) auto;
+        gap: 0.75rem;
+    }
+
+    /* #quickFilters : rangée 1, juste à droite du logo, hors du flux (zéro DOM). */
+    #quickFilters {
+        position: absolute;        /* bloc conteneur : .header-fixed (position: fixed) */
+        top: 12px;                 /* chips 44px alignées verticalement avec les actions */
+        left: calc((100% - var(--nrj-content-max)) / 2 + var(--nrj-page-gutter) + 132px);
+                                   /* 100% = largeur du header fixe ; (100% - 1240)/2 =
+                                      marge gauche du contenu centré ; + gouttière page ;
+                                      + 132px = logo 118px + écart 14px */
+        width: max-content;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        justify-content: flex-start;
+        overflow: visible;
+        z-index: 3;                /* au-dessus de .search-bubble-full (z-index:2) */
+        gap: 0.35rem;              /* chips compactes sur une ligne */
+    }
+
+    #quickFilters .filter-chip {
+        padding: 0.35rem 0.65rem;
+        font-size: 0.72rem;
+        /* min-height 44px (cible tactile) : conservé, appliqué par filters.css
+           (var(--nrj-control-min)) ; aucune couleur touchée. */
+    }
+
+    /* Actions légèrement compactes pour laisser respirer la recherche. */
+    .header-actions-desktop {
+        gap: 0.55rem;
+    }
+    .header-action-btn {
+        padding: 0 0.75rem;
+    }
 }
 
 @media (min-width: 1600px) {
