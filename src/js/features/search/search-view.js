@@ -47,17 +47,24 @@ function initializeSearchFilters() {
   const colors = [...new Set(state.products.flatMap(p => (p.couleurs || '').split(',').map(s => s.trim()).filter(Boolean)))].sort();
 
   const catEl = document.getElementById('categoryFilters');
-  if (catEl) catEl.innerHTML = topCats.map(cat => {
-    const ids = getCategoryFilterIds(cat.id);
-    const idSet = new Set(ids || [cat.id]);
-    const count = state.products.filter(p => p.category_id && idSet.has(p.category_id)).length;
-    const label = (cat.icon ? cat.icon + ' ' : '') + cat.name;
-    return `<label class="filter-checkbox">
+  if (catEl) catEl.innerHTML = topCats
+    .map(cat => {
+      const ids = getCategoryFilterIds(cat.id);
+      const idSet = new Set((ids || [cat.id]).map(String));
+      const count = state.products.filter(p => p.category_id && idSet.has(String(p.category_id))).length;
+      return { cat, count };
+    })
+    // Catégories sans produit masquées (audit 2026-12-24) : un filtre à 0
+    // ne peut que décevoir et encombre la liste.
+    .filter(({ count }) => count > 0)
+    .map(({ cat, count }) => {
+      const label = (cat.icon ? cat.icon + ' ' : '') + cat.name;
+      return `<label class="filter-checkbox">
       <input type="checkbox" value="${escapeHtml(cat.id)}" data-filter="category">
       <span>${escapeHtml(label)}</span>
       <span class="count">${count}</span>
     </label>`;
-  }).join('');
+    }).join('');
 
   const sizeEl = document.getElementById('sizeFilters');
   if (sizeEl) sizeEl.innerHTML = sizes.map(size => {
@@ -206,9 +213,9 @@ function performAdvancedSearch() {
     const allowed = new Set();
     sv.filters.categories.forEach(catId => {
       const ids = getCategoryFilterIds(catId);
-      (ids || [catId]).forEach(id => allowed.add(id));
+      (ids || [catId]).forEach(id => allowed.add(String(id)));
     });
-    results = results.filter(p => p.category_id && allowed.has(p.category_id));
+    results = results.filter(p => p.category_id && allowed.has(String(p.category_id)));
   }
 
   if (sv.filters.sizes.length > 0) {
