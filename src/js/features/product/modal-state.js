@@ -1,9 +1,63 @@
 // ═══ Fiche produit — état partagé de la modale ═══
 // Éclaté de product-modal.js (refacto-archi). Les anciennes variables de
 // closure d'openProductModal vivent dans modalCtx, importé par tous les
-// modules de la fiche. Side-effects DOM historiques conservés ici
-// (aucun import → évalué en premier dans le graphe, zéro risque de TDZ).
+// modules de la fiche. Side-effects DOM historiques conservés ici.
+// Importe api.js pour le cache de promesses partagé (prefetch + ouverture) :
+// aucun cycle, api.js n'importe pas les modules produit.
+import { fetchProductDetails } from '../../api/api.js';
+
 export const productDetailsCache = new Map();
+
+/** Compteur de génération d'ouverture de fiche. Incrémenté à chaque
+ *  openProductModal et à chaque fermeture : tout enrichissement ou rendu de
+ *  recommandations dont la génération ne correspond plus à l'ouverture
+ *  courante est ignoré (pas de rendu fantôme après fermeture, pas de mélange
+ *  entre deux taps rapides). */
+export let modalGeneration = 0;
+export function nextModalGeneration() {
+    ++modalGeneration;
+    // Miroir fenêtre lu par utils/images.js (garde anti-course upgrade image)
+    // sans créer de cycle d'import modal-state <-> images.
+    if (typeof window !== 'undefined') window.nrjModalGeneration = modalGeneration;
+    return modalGeneration;
+}
+export function currentModalGeneration() {
+    return modalGeneration;
+}
+
+/**
+ * Cache de promesses partagé des détails produit.
+ * Le prefetch (click-delegation) et l'ouverture (modal-render) réutilisent
+ * la même requête pour un même id → pas de double requête. La promesse est
+ * retirée dès qu'elle est réglée, échec compris, de sorte qu'un retry reste
+ * possible.
+ */
+export const productDetailsPromises = new Map();
+
+/**
+ * Résout les détails d'un produit en réutilisant une requête déjà en cours
+ * (préfetch ou autre ouverture) pour le même id.
+ * @returns {Promise<Object|null>} le produit hydraté, ou null en cas d'échec.
+ */
+export async function fetchProductDetailsShared(pid) {
+    const cached = productDetailsCache.get(pid);
+    if (cached) return cached;
+
+    let promise = productDetailsPromises.get(pid);
+    if (!promise) {
+        promise = (async () => {
+            try {
+                const full = await fetchProductDetails(pid);
+                if (full) productDetailsCache.set(pid, full);
+                return full;
+            } finally {
+                productDetailsPromises.delete(pid);
+            }
+        })();
+        productDetailsPromises.set(pid, promise);
+    }
+    return promise;
+}
 
 export const modalCtx = {
     p: null,

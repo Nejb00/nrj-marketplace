@@ -8,9 +8,12 @@ import { trackPopularity } from '../../api/api.js';
 import { toggleFavorite } from '../../services/favorites.js';
 import { addToCart } from '../../services/cart-actions.js';
 import { openChat } from '../chat/chat-ui.js';
-import { modalCtx } from './modal-state.js';
+import { modalCtx, nextModalGeneration } from './modal-state.js';
 import { closeOptionsPanel, initOptionsPanel, openOptionsPanel } from './modal-options-sheet.js';
 import { pauseModalVideos } from './modal-carousel.js';
+import { runHeroClose, findOriginImg, setSkipHeroClose, consumeSkipHeroClose, HERO_NAME } from './modal-hero-transition.js';
+
+/* Drag-to-close de la poignée : glissement actuel, jamais de héros. */
 
 export function bindHeaderActions(p, uPrice, moq) {
     // Favori ❤️
@@ -35,12 +38,14 @@ export function bindHeaderActions(p, uPrice, moq) {
     };
 }
 
-export function bindStickyActions() {
+export function bindStickyActions({ initPanel = true } = {}) {
     const p = modalCtx.p;
 
     // Le CTA panier ouvre le sélecteur V2 ; "Commander directement" ouvre
-    // le même sélecteur en mode Buy Now.
-    initOptionsPanel();
+    // le même sélecteur en mode Buy Now. En ouverture optimiste, le rendu
+    // du panneau est différé à l'enrichissement (initPanel=false) : seuls
+    // les écouteurs statiques sont branchés, par l'appelant.
+    if (initPanel) initOptionsPanel();
     const directBtn = document.getElementById('directOrderStickyBtn');
     if (directBtn) {
         directBtn.onclick = () => openOptionsPanel(directBtn, 'buy');
@@ -59,14 +64,65 @@ export function bindStickyActions() {
         };
     }
 }
-export function closeProductModal() {
-    closeOptionsPanel();
-    pauseModalVideos();
-    document.getElementById('productModal').classList.remove('open');
-    document.getElementById('productModal').setAttribute('aria-hidden', 'true');
-    document.getElementById('stickyBottomBar').classList.remove('visible');
-    state.modalOpen = false;
-    history.replaceState({}, '', window.location.pathname);
+export async function closeProductModal() {
+    const doHero = !consumeSkipHeroClose();
+
+    const modal = document.getElementById('productModal');
+    const p = modalCtx.p;
+    const pid = p && p.id ? Number(p.id) : null;
+
+    const closePlain = () => {
+        closeOptionsPanel();
+        pauseModalVideos();
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.getElementById('stickyBottomBar').classList.remove('visible');
+        state.modalOpen = false;
+        history.replaceState({}, '', window.location.pathname);
+        // Nouvelle génération : tout rendu réseau en cours pour cette fiche est abandonné.
+        nextModalGeneration();
+    };
+
+    let heroClosed = false;
+    if (doHero && pid) {
+        const sc = document.getElementById('modalCarouselScroll');
+        const firstItem = sc ? sc.querySelector('.carousel-item') : null;
+        const isVideoFirst = firstItem ? firstItem.classList.contains('carousel-item--video') : false;
+        // Source du retour = première image de la fiche ; cible = image de
+        // la carte d'origine (mémorisée, sinon retrouvée dans le DOM).
+        const sourceImg = firstItem ? firstItem.querySelector('img') : null;
+        const targetImg = findOriginImg(pid);
+
+        if (sourceImg && !isVideoFirst && targetImg) {
+            heroClosed = runHeroClose({
+                findSourceImg: () => sourceImg,
+                originImg: targetImg,
+                applyUpdate: () => {
+                    closeOptionsPanel();
+                    pauseModalVideos();
+                    modal.classList.remove('open');
+                    modal.setAttribute('aria-hidden', 'true');
+                    document.getElementById('stickyBottomBar').classList.remove('visible');
+                    state.modalOpen = false;
+                    history.replaceState({}, '', window.location.pathname);
+                    nextModalGeneration();
+                    // Le nom 'nrj-hero' quitte l'image fiche et rejoint
+                    // l'image de la carte d'origine dans ce même callback.
+                    sourceImg.style.viewTransitionName = '';
+                    if (targetImg && targetImg.isConnected) targetImg.style.viewTransitionName = HERO_NAME;
+                    // Transition héros en cours : la feuille est déjà à sa
+                    // position finale, elle ne joue pas sa translation.
+                    modal.classList.add('hero-transition');
+                },
+            });
+        }
+    }
+
+    if (!heroClosed) {
+        // Repli : comportement actuel (fondu / feuille), raccourci à
+        // 280 ms en base CSS. Le drag-to-close garde son glissement.
+        closePlain();
+    }
 }
 
 /* ═══ iOS sheet : glisser la poignée vers le bas pour fermer ═════════════
@@ -99,6 +155,7 @@ export function closeProductModal() {
         sheet.style.transition = '';
         if (dy > 110) {
             sheet.style.transform = '';    // glisse vers le bas (transition CSS)
+            setSkipHeroClose(true);        // drag-to-close garde son glissement, sans héros
             closeProductModal();
         } else {
             sheet.style.transform = '';    // rebond retour position

@@ -10,7 +10,7 @@
     flex-direction: column; 
     justify-content: flex-end;
     opacity: 0; 
-    transition: opacity 0.35s ease; 
+    transition: opacity 0.28s ease; 
     pointer-events: none; 
 }
 .product-modal.open { 
@@ -35,10 +35,51 @@
     box-shadow: var(--nrj-shadow-floating);
 
     transform: translateY(100%);
-    transition: transform 0.5s cubic-bezier(0.22, 1.18, 0.36, 1);
+    transition: transform 0.28s cubic-bezier(0.22, 1.18, 0.36, 1);
 }
 .product-modal.open .modal-sheet { 
     transform: translateY(0); 
+}
+
+/* ═══ Animation héros — View Transitions ═══
+   Pendant une transition héros, la feuille .modal-sheet ne joue PAS
+   sa translation : elle est déjà à sa position finale, sans transition.
+   La modale n'a pas de transition non plus (le fondu racine est géré par
+   ::view-transition(root)).
+   Classe posée par modal-hero-transition.js, retirée après la transition. */
+#productModal.hero-transition {
+    transition: none !important;
+}
+#productModal.hero-transition .modal-sheet {
+    transform: translateY(0) !important;
+    transition: none !important;
+}
+
+/* View Transitions — pseudo-éléments héros nrj-hero.
+   Durée 280 ms, courbe douce. Jamais deux éléments nommés simultanément
+   (pose/retrait gérés par modal-hero-transition.js).
+   Seul le pseudo cible est peint pendant le mouvement : l'image de la carte
+   grandit vers la fiche à l'ouverture, et retourne dans sa carte à la
+   fermeture (l'autre côté est effacé par fondu).
+   Coins arrondis + ombre pendant l'expansion pour un effet "carte qui grandit". */
+::view-transition-group(nrj-hero) {
+    animation-duration: 280ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(nrj-hero),
+::view-transition-new(nrj-hero) {
+    animation-duration: 280ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    object-fit: cover;    /* distorsion limitée carte cover -> fiche */
+    /* Peaufinage héros sûr : coins arrondis + ombre pendant l'expansion */
+    border-radius: var(--nrj-radius-xl) var(--nrj-radius-xl) 0 0;
+    box-shadow: var(--nrj-shadow-floating);
+}
+/* Fondu court du reste de la page pendant la transition héros. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 150ms;
+    animation-timing-function: ease-out;
 }
 
 /* Poignée de traction (drag-to-close en JS) */
@@ -240,6 +281,64 @@
 .product-detail-moq { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.2rem; font-weight: 600; }
 .product-detail-total { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 1.5rem; }
 .product-detail-desc { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem; }
+
+/* ═══ Ouverture optimiste — skeleton de la description pendant le chargement ═══
+   Pas de couleur en dur : variables de thème uniquement. Respecte
+   prefers-reduced-motion. */
+.modal-desc-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--nrj-radius-md);
+    background: var(--surface-light);
+    border: 1px solid var(--nrj-border);
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+.modal-desc-skeleton-line {
+    display: inline-block;
+    height: 1.15rem;
+    border-radius: var(--nrj-radius-pill);
+    background: linear-gradient(90deg, var(--surface-light) 25%, var(--surface) 50%, var(--surface-light) 75%);
+    background-size: 200% 100%;
+    animation: modal-desc-shimmer 1.5s infinite;
+}
+.modal-desc-skeleton-line--long { width: 65%; }
+.modal-desc-skeleton-line--short { width: 45%; }
+@keyframes modal-desc-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* Détails indisponibles : la fiche reste ouverte, message discret + retry. */
+.modal-desc-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--nrj-radius-md);
+    background: var(--surface-light);
+    border: 1px solid var(--nrj-border);
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+.modal-desc-retry {
+    flex: 0 0 auto;
+    border: 1px solid var(--nrj-border);
+    border-radius: var(--nrj-radius-pill);
+    background: transparent;
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.18rem 0.6rem;
+    cursor: pointer;
+}
+.modal-desc-retry:hover { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.modal-desc-retry:active { transform: scale(0.96); }
 
 .option-group { margin-bottom: 1rem; }
 .product-details > .option-group { display: none !important; }
@@ -835,8 +934,13 @@ body.options-panel-open { overflow: hidden; }
     .options-panel,
     .options-panel-backdrop,
     .option-color-card,
-    .option-size-btn {
+    .option-size-btn,
+    .modal-sheet,
+    .product-modal {
         transition: none !important;
+    }
+    .modal-desc-skeleton-line {
+        animation: none !important;
     }
 }
 
