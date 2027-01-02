@@ -241,6 +241,64 @@
 .product-detail-total { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 1.5rem; }
 .product-detail-desc { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem; }
 
+/* ═══ Ouverture optimiste — skeleton de la description pendant le chargement ═══
+   Pas de couleur en dur : variables de thème uniquement. Respecte
+   prefers-reduced-motion. */
+.modal-desc-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--nrj-radius-md);
+    background: var(--surface-light);
+    border: 1px solid var(--nrj-border);
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+.modal-desc-skeleton-line {
+    display: inline-block;
+    height: 1.15rem;
+    border-radius: var(--nrj-radius-pill);
+    background: linear-gradient(90deg, var(--surface-light) 25%, var(--surface) 50%, var(--surface-light) 75%);
+    background-size: 200% 100%;
+    animation: modal-desc-shimmer 1.5s infinite;
+}
+.modal-desc-skeleton-line--long { width: 65%; }
+.modal-desc-skeleton-line--short { width: 45%; }
+@keyframes modal-desc-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* Détails indisponibles : la fiche reste ouverte, message discret + retry. */
+.modal-desc-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--nrj-radius-md);
+    background: var(--surface-light);
+    border: 1px solid var(--nrj-border);
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+.modal-desc-retry {
+    flex: 0 0 auto;
+    border: 1px solid var(--nrj-border);
+    border-radius: var(--nrj-radius-pill);
+    background: transparent;
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.18rem 0.6rem;
+    cursor: pointer;
+}
+.modal-desc-retry:hover { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.modal-desc-retry:active { transform: scale(0.96); }
+
 .option-group { margin-bottom: 1rem; }
 .product-details > .option-group { display: none !important; }
 .option-group label { font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 0.3rem; color: var(--text); }
@@ -837,6 +895,9 @@ body.options-panel-open { overflow: hidden; }
     .option-color-card,
     .option-size-btn {
         transition: none !important;
+    }
+    .modal-desc-skeleton-line {
+        animation: none !important;
     }
 }
 

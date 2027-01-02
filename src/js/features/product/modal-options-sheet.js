@@ -772,6 +772,13 @@ export function initOptionsPanel() {
     setStickyAddedState(0);
 }
 
+// Branche les écouteurs statiques sans rendre le panneau : utilisé par
+// l'ouverture optimiste de la fiche, le rendu du panneau suit à
+// l'enrichissement (ou à l'ouverture du panneau, qui rend de toute façon).
+export function ensureOptionsPanelListeners() {
+    setupStaticListeners();
+}
+
 export function resetOptionsPanel() {
     modalCtx.sT = '';
     modalCtx.sC = '';

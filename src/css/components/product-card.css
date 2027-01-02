@@ -59,6 +59,17 @@
     transform: scale(0.985);
 }
 
+/* Retour tactile immédiat au tap sur une carte (préfetch + ouverture).
+   Ajoutée au pointerdown, retirée au pointerup/pointercancel/pointerleave
+   et à l'ouverture de la fiche (click-delegation.js). Spécificité élevée
+   pour l'emporter sur .product-card.visible / :active. */
+.product-card.product-card--pressed,
+.rec-card.product-card--pressed {
+    transform: scale(0.96);
+    opacity: 0.84;
+    transition: transform 0.1s ease, opacity 0.1s ease;
+}
+
 .product-card img {
     position: absolute;
     top: 0;
@@ -455,5 +466,11 @@
   .product-card {
     opacity: 1;
     transform: none;
+  }
+  .product-card.product-card--pressed,
+  .rec-card.product-card--pressed {
+    transition: none !important;
+    transform: scale(0.98);
+    opacity: 0.92;
   }
 }

@@ -8,7 +8,7 @@ import { trackPopularity } from '../../api/api.js';
 import { toggleFavorite } from '../../services/favorites.js';
 import { addToCart } from '../../services/cart-actions.js';
 import { openChat } from '../chat/chat-ui.js';
-import { modalCtx } from './modal-state.js';
+import { modalCtx, nextModalGeneration } from './modal-state.js';
 import { closeOptionsPanel, initOptionsPanel, openOptionsPanel } from './modal-options-sheet.js';
 import { pauseModalVideos } from './modal-carousel.js';
 
@@ -35,12 +35,14 @@ export function bindHeaderActions(p, uPrice, moq) {
     };
 }
 
-export function bindStickyActions() {
+export function bindStickyActions({ initPanel = true } = {}) {
     const p = modalCtx.p;
 
     // Le CTA panier ouvre le sélecteur V2 ; "Commander directement" ouvre
-    // le même sélecteur en mode Buy Now.
-    initOptionsPanel();
+    // le même sélecteur en mode Buy Now. En ouverture optimiste, le rendu
+    // du panneau est différé à l'enrichissement (initPanel=false) : seuls
+    // les écouteurs statiques sont branchés, par l'appelant.
+    if (initPanel) initOptionsPanel();
     const directBtn = document.getElementById('directOrderStickyBtn');
     if (directBtn) {
         directBtn.onclick = () => openOptionsPanel(directBtn, 'buy');
@@ -67,6 +69,8 @@ export function closeProductModal() {
     document.getElementById('stickyBottomBar').classList.remove('visible');
     state.modalOpen = false;
     history.replaceState({}, '', window.location.pathname);
+    // Nouvelle génération : tout rendu réseau en cours pour cette fiche est abandonné.
+    nextModalGeneration();
 }
 
 /* ═══ iOS sheet : glisser la poignée vers le bas pour fermer ═════════════

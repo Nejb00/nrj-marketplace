@@ -13,6 +13,7 @@ import { openOrderModal, sendWhatsAppOrder } from '../../services/checkout.js';
 import { cancelDirectPurchase } from '../../services/direct-purchase.js';
 import { startMobileMoneyPayment, initMobileMoneyPaymentUi } from '../../services/payment/mobile-money-checkout.js';
 import { openProductModal, closeProductModal } from '../product/modal-render.js';
+import { fetchProductDetailsShared } from '../product/modal-state.js';
 import { openEditModal } from '../product/product-edit-form.js';
 import { updateProduct } from '../product/product-edit-save.js';
 import { hideSearchDropdown } from '../../services/search-dropdown.js';
@@ -61,7 +62,7 @@ document.addEventListener('click', e => {
   const removeBtn = e.target.closest('[data-action="cart-remove"]'); if (removeBtn) { e.stopPropagation(); removeCartItemAnimated(parseInt(removeBtn.dataset.index), removeBtn.closest('.cart-item')); return; }
   const incBtn = e.target.closest('[data-action="cart-increase"]'); if (incBtn) { changeQty(parseInt(incBtn.dataset.index), 1); return; }
   const decBtn = e.target.closest('[data-action="cart-decrease"]'); if (decBtn) { changeQty(parseInt(decBtn.dataset.index), -1); return; }
-  const recCard = e.target.closest('.rec-card'); if (recCard) { openProductModal(parseInt(recCard.dataset.productId)); return; }
+  const recCard = e.target.closest('.rec-card'); if (recCard) { recCard.classList.remove('product-card--pressed'); openProductModal(parseInt(recCard.dataset.productId)); return; }
   const catCard = e.target.closest('.category-card'); if (catCard) {
     const catId = catCard.dataset.category;
     const label = getCategoryName(catId) || catId;
@@ -73,7 +74,30 @@ document.addEventListener('click', e => {
   const acctAction = e.target.closest('[data-account-action]');
   if (acctAction) { handleAccountAction(acctAction.dataset.accountAction); return; }
   const card = e.target.closest('.product-card');
-  if (card && !e.target.closest('.product-card-add') && !e.target.closest('.fav-icon') && !e.target.closest('.product-edit-btn')) openProductModal(parseInt(card.dataset.productId));
+  if (card && !e.target.closest('.product-card-add') && !e.target.closest('.fav-icon') && !e.target.closest('.product-edit-btn')) {
+    card.classList.remove('product-card--pressed');
+    openProductModal(parseInt(card.dataset.productId));
+  }
+});
+
+/* Feedback immédiat + préfetch au tap sur une carte produit ou recommandation
+   (couvre tactile et souris). Mêmes exclusions que le handler clic : pas de
+   préfetch sur les boutons d'action de la carte. Aucun tracking au
+   pointerdown : le suivi (trackPopularity/trackView…) a lieu à l'ouverture.
+   Le cache de promesses est partagé avec openProductModal → pas de double
+   requête quand le clic suit le tap. */
+document.addEventListener('pointerdown', (e) => {
+    const card = e.target.closest('.product-card, .rec-card');
+    if (!card) return;
+    if (e.target.closest('[data-action="add-to-cart"], [data-action="toggle-favorite"], [data-action="edit-product"], .product-card-add, .fav-icon, .product-edit-btn')) return;
+    const pid = Number(card.dataset.productId);
+    if (!Number.isInteger(pid) || pid <= 0) return;
+    card.classList.add('product-card--pressed');
+    const release = () => card.classList.remove('product-card--pressed');
+    card.addEventListener('pointerup', release, { once: true });
+    card.addEventListener('pointercancel', release, { once: true });
+    card.addEventListener('pointerleave', release, { once: true });
+    void fetchProductDetailsShared(pid);
 });
 
 document.getElementById('modalCloseBtn')?.addEventListener('click', () => { if (state.modalOpen) closeProductModal(); });
