@@ -11,6 +11,17 @@
     display: none;
 }
 
+/* ── Navigation catégories PC : wrapper transparent sur mobile ───────────────
+   Sur mobile (<1024px) le wrapper ne doit rien changer au flux : display:contents
+   le rend invisible au layout, et les flèches sont display:none.
+   Ainsi le layout mobile reste bit-à-bit identique (doigt suffisant, pas de scrollbar). */
+.category-row-wrap {
+    display: contents;
+}
+.category-nav-btn {
+    display: none;
+}
+
 /* Le compteur de commandes n'existe pas en mobile : rien ne s'affiche, le
    rendu mobile reste strictement inchangé. */
 .product-card-orders {
@@ -186,6 +197,113 @@
     #quickFilters {
         justify-content: center;
         justify-content: safe center;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════════
+       Navigation catégories PC (≥1024px) — flèches + glisser souris.
+       Le wrapper .category-row-wrap (créé en JS dans initCategoryRowNav) porte le
+       centrage 1240px ; #filterBar perd son max-width/margin et gagne cursor:grab.
+       Les flèches vivent HORS de #filterBar → survivent à buildFilterBar().
+       Fondu de bord via mask-image piloté par classes .can-scroll-left/right sur le wrapper.
+       Mobile <1024px : .category-row-wrap {display:contents} + .category-nav-btn {display:none}
+       hors media query (plus haut) → layout mobile bit-à-bit identique.
+       ═══════════════════════════════════════════════════════════════════════════════ */
+
+    .category-row-wrap {
+        /* display:block indispensable : sans lui, le display:contents mobile
+           (hors media query) persiste, le wrapper n'a aucune boîte, les flèches
+           se positionnent par rapport à #headerFixed et la barre passe pleine
+           largeur au lieu des 1240px centrés (bug mesuré au premier test). */
+        display: block;
+        position: relative;
+        max-width: var(--nrj-content-max);
+        margin: 0 auto;
+        width: 100%;
+    }
+
+    #filterBar {
+        max-width: none;
+        margin: 0;
+        cursor: grab;
+    }
+    #filterBar.is-dragging {
+        cursor: grabbing;
+        user-select: none;
+    }
+
+    /* Flèches navigation : positionnées de part et d'autre de la barre. */
+    .category-nav-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 1px solid var(--lg-border);
+        background: var(--lg-tint);
+        color: var(--text);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        z-index: 2;
+        transition: opacity 200ms var(--nrj-ease-standard),
+                    transform 200ms var(--nrj-ease-standard),
+                    background 200ms var(--nrj-ease-standard),
+                    border-color 200ms var(--nrj-ease-standard),
+                    visibility 0s linear;
+    }
+    .category-nav-prev {
+        left: 2px;
+    }
+    .category-nav-next {
+        right: 2px;
+    }
+    .category-nav-btn svg {
+        width: 22px;
+        height: 22px;
+        fill: currentColor;
+        flex-shrink: 0;
+    }
+    .category-nav-btn:hover {
+        background: var(--surface);
+    }
+    .category-nav-btn:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+    /* État caché : invisible, hors tab-order, sans pointer-events. */
+    .category-nav-btn.is-hidden {
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+        transition-delay: 0s, 0s, 0s, 0s, 200ms; /* visibility après le fondu */
+    }
+
+    /* Fondu de bord sur #filterBar selon classes sur le wrapper.
+       - can-scroll-left seul : fondu bord gauche seulement.
+       - can-scroll-right seul : fondu bord droit seulement.
+       - les deux : fondu des deux bords. */
+    .category-row-wrap.can-scroll-left:not(.can-scroll-right) #filterBar {
+        -webkit-mask-image: linear-gradient(90deg, transparent 0, black 56px, black 100%);
+        mask-image: linear-gradient(90deg, transparent 0, black 56px, black 100%);
+    }
+    .category-row-wrap.can-scroll-right:not(.can-scroll-left) #filterBar {
+        -webkit-mask-image: linear-gradient(90deg, black 0, black calc(100% - 56px), transparent 100%);
+        mask-image: linear-gradient(90deg, black 0, black calc(100% - 56px), transparent 100%);
+    }
+    .category-row-wrap.can-scroll-left.can-scroll-right #filterBar {
+        -webkit-mask-image: linear-gradient(90deg, transparent 0, black 56px, black calc(100% - 56px), transparent 100%);
+        mask-image: linear-gradient(90deg, transparent 0, black 56px, black calc(100% - 56px), transparent 100%);
+    }
+
+    /* prefers-reduced-motion : transitions flèches instantanées. */
+    @media (prefers-reduced-motion: reduce) {
+        .category-nav-btn {
+            transition: none;
+        }
+        .category-nav-btn.is-hidden {
+            transition-delay: 0s;
+        }
     }
 
     /* ── Grille produits : centrée comme le header (max 1240px), gouttières
