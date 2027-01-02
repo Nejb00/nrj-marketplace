@@ -225,6 +225,75 @@
         max-width: var(--nrj-content-max);
         margin: 0 auto;
     }
+
+    /* ══════════════════════════════════════════════════════════════════════════
+       NRJ-DES (Exaucé) — header « bulle » PC, ≥1024px uniquement.
+
+       Scroll bas franc : #headerFixed entier remonte en translateY de la
+       hauteur exacte de la rangée 1 (.search-bubble-full, portée par
+       --nrj-header-row1-h posée par le JS). Les catégories (#filterBar)
+       restent collées en haut ; seul le contenu de la rangée 1 disparaît.
+
+       Pourquoi translateY et non une hauteur animée : le spacer est maintenu
+       par un ResizeObserver sur #headerFixed (smart-header.js,
+       syncHeaderHeight). Animer la hauteur du header ferait mesurer le spacer
+       à chaque frame et décalerait tout le contenu sous le header (saut de
+       layout). Le translate ne touche à aucune boîte, donc le spacer ne bouge
+       pas : zéro saut de layout. --nrj-header-row1-h donne la distance
+       exacte du translate, mesurée au resize et avant chaque masquage.
+
+       Mobile < 1024px : ce média ne s'applique pas ; le header mobile et ses
+       deux couches restent strictement inchangés.
+
+       Repli documenté 1024–1279px : #quickFilters est dans le flux sous les
+       catégories à ces largeurs (le bloc @media 1280px est inactif), elle
+       reste donc visible quand la rangée 1 est repliée. ≥1280px elle est en
+       position:absolute sur la rangée 1 et part avec elle au repli.
+       ═════════════════════════════════════════════════════════════════════════ */
+
+    .header-fixed {
+        /* Seul le transform est animé : pas de will-change permanent. */
+        transition: transform 320ms cubic-bezier(0.34, 1.25, 0.64, 1);
+    }
+
+    .header-fixed.header-bubble-hidden {
+        transform: translateY(calc(-1 * var(--nrj-header-row1-h, 64px)));
+    }
+
+    /* Rangée 1 (recherche) : fondu bulle au repli.
+       En état caché, visibility bascule après 320ms (fin du translate) :
+       le fondu reste visible, puis la rangée sort du tab order
+       (inert + aria-hidden posés immédiatement par le JS). */
+    .search-bubble-full {
+        transition: opacity 240ms ease,
+                    transform 320ms cubic-bezier(0.34, 1.25, 0.64, 1),
+                    visibility 0s linear;
+        transition-delay: 0s, 0s, 0s;
+    }
+
+    .header-fixed.header-bubble-hidden .search-bubble-full {
+        /* léger dépassement vers le haut = effet bulle à la réapparition */
+        opacity: 0;
+        transform: translateY(-6px) scale(0.985);
+        pointer-events: none;
+        visibility: hidden;
+        /* visibility ne bascule qu'après le fondu (sinon disparition sèche
+           au masquage et réapparition retardée de 320ms au retour) */
+        transition-delay: 0s, 0s, 320ms;
+    }
+}
+
+/* Variante « réduction du mouvement » du bloc desktop ci-dessus :
+   bascule instantanée, aucune interpolation. */
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+    .header-fixed,
+    .search-bubble-full,
+    #quickFilters {
+        transition: none !important;
+    }
+    .header-fixed.header-bubble-hidden .search-bubble-full {
+        transition-delay: 0s;
+    }
 }
 
 @media (min-width: 1280px) {
@@ -287,6 +356,22 @@
         overflow: visible;
         z-index: 3;                /* au-dessus de .search-bubble-full (z-index:2) */
         gap: 0.35rem;              /* chips compactes sur une ligne */
+        /* Fondu bulle : même traitement que .search-bubble-full au repli
+           (≥1280px seulement : les chips sont sorties du flux sur la rangée 1). */
+        transition: opacity 240ms ease,
+                    transform 320ms cubic-bezier(0.34, 1.25, 0.64, 1),
+                    visibility 0s linear;
+        transition-delay: 0s, 0s, 0s;
+    }
+
+    .header-fixed.header-bubble-hidden #quickFilters {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.985);
+        pointer-events: none;
+        visibility: hidden;
+        /* visibility ne bascule qu'après le fondu (sinon disparition sèche
+           au masquage et réapparition retardée de 320ms au retour) */
+        transition-delay: 0s, 0s, 320ms;
     }
 
     #quickFilters .filter-chip {
