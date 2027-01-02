@@ -4,7 +4,10 @@
 @import './components/search-bar.css';
 @import './components/filters.css';
 @import './components/product-card.css';
-@import './components/skeleton.css';
+/* Pas d'import de components/skeleton.css : il référence des variables
+   --bg-secondary/--bg-tertiary inexistantes et sa géométrie écrase celle
+   des skeletons de product-card.css (revue PR #257). Les styles skeleton
+   sont consolidés dans product-card.css, variables du thème incluses. */
 @import './components/product-modal.css';
 @import './layout/navigation.css';
 @import './components/account.css';

@@ -50,8 +50,8 @@ function initializeSearchFilters() {
   if (catEl) catEl.innerHTML = topCats
     .map(cat => {
       const ids = getCategoryFilterIds(cat.id);
-      const idSet = new Set(ids || [cat.id]);
-      const count = state.products.filter(p => p.category_id && idSet.has(p.category_id)).length;
+      const idSet = new Set((ids || [cat.id]).map(String));
+      const count = state.products.filter(p => p.category_id && idSet.has(String(p.category_id))).length;
       return { cat, count };
     })
     // Catégories sans produit masquées (audit 2026-12-24) : un filtre à 0
@@ -213,9 +213,9 @@ function performAdvancedSearch() {
     const allowed = new Set();
     sv.filters.categories.forEach(catId => {
       const ids = getCategoryFilterIds(catId);
-      (ids || [catId]).forEach(id => allowed.add(id));
+      (ids || [catId]).forEach(id => allowed.add(String(id)));
     });
-    results = results.filter(p => p.category_id && allowed.has(p.category_id));
+    results = results.filter(p => p.category_id && allowed.has(String(p.category_id)));
   }
 
   if (sv.filters.sizes.length > 0) {

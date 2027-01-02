@@ -96,8 +96,10 @@ export function renderCategoriesSidebar() {
     const featuredActive = categoriesPageState.selectedParentId === 'featured' ? ' active' : '';
     let html = `<button type="button" class="categories-sidebar-item${featuredActive}" data-parent-id="featured">✨ En vedette</button>`;
     // Catégories sans produit masquées (audit 2026-12-24), uniquement quand
-    // le catalogue est chargé pour ne pas vider la sidebar au démarrage.
-    const visibleParents = state.products.length
+    // le catalogue ET l'arbre des catégories sont chargés : sans l'arbre
+    // (fetchCategories en échec), getCategoryFilterIds ne connaît pas les
+    // sous-catégories et masquerait des parents ayant des produits.
+    const visibleParents = (state.products.length && state.categories.length)
         ? categoriesPageState.parents.filter(cat => {
             const ids = new Set((getCategoryFilterIds(cat.id) || [cat.id]).map(String));
             return state.products.some(p => p.category_id && ids.has(String(p.category_id)));
@@ -110,6 +112,15 @@ export function renderCategoriesSidebar() {
         html += `<button type="button" class="categories-sidebar-item${active}" data-parent-id="${escapeHtml(id)}">${icon}${escapeHtml(cat.name || '')}</button>`;
     });
     sidebar.innerHTML = html;
+}
+
+// Re-rendu après chargement du catalogue (revue PR #257) : si l'utilisateur
+// a ouvert la vue Catégories pendant le boot, la sidebar a été rendue sans
+// le masquage des catégories vides ; refreshCatalogue() appelle ceci une
+// fois les produits arrivés. No-op tant que la vue n'est pas initialisée.
+export function refreshCategoriesSidebarIfReady() {
+    if (!categoriesPageState.initialized || !categoriesPageState.parents.length) return;
+    renderCategoriesSidebar();
 }
 
 export function renderCategoriesPanel() {

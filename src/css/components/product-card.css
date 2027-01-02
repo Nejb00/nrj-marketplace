@@ -210,6 +210,45 @@
     width: 45%; 
 }
 
+/* Skeletons de boot (lazy-loading.js : .product-card.skeleton-card >
+   .skeleton.skeleton-image + .skeleton-info > .skeleton…). Sans ces règles,
+   l'opacity:0 / translateY(20px) de .product-card les rend invisibles
+   (audit 2026-12-24, revue PR #257). Variables du thème uniquement :
+   --bg-secondary/--bg-tertiary de l'ancien skeleton.css n'existent pas. */
+.product-card.skeleton-card {
+    opacity: 1;
+    transform: none;
+    cursor: default;
+}
+
+.skeleton-info {
+    padding: 0.7rem;
+}
+
+.skeleton-info .skeleton {
+    height: 12px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, var(--surface-light) 25%, var(--surface) 50%, var(--surface-light) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s infinite;
+    margin-bottom: 0.45rem;
+}
+
+.skeleton-info .skeleton-title {
+    height: 16px;
+    width: 85%;
+}
+
+/* Dans le markup boot, .skeleton-text est une ligne, pas le conteneur
+   de render-product-card.js : annuler le padding du conteneur. */
+.skeleton-info .skeleton-text {
+    padding: 0;
+}
+
+.skeleton-info .skeleton-short {
+    width: 60%;
+}
+
 .badge-container { 
     position: absolute; 
     top: 10px; 
@@ -408,7 +447,8 @@
   .fav-icon-svg,
   .product-edit-btn,
   .skeleton-image,
-  .skeleton-line {
+  .skeleton-line,
+  .skeleton-info .skeleton {
     animation: none !important;
     transition: none !important;
   }

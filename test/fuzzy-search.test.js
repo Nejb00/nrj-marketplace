@@ -6,6 +6,7 @@ import {
   calculateSearchScore,
   fuzzySearch,
 } from '../src/js/utils/fuzzy-search.js';
+import { state } from '../src/js/core/state.js';
 
 test('normalizeString normalise les accents et espaces', () => {
   assert.equal(normalizeString('  Téléphone   ÉLÉGANT  '), 'telephone elegant');
@@ -67,6 +68,35 @@ test('le bonus best-seller départage toujours les produits pertinents', () => {
     calculateSearchScore('lampe', pertinentPopulaire) >
     calculateSearchScore('lampe', pertinent)
   );
+});
+
+test('le bonus nouveauté (isFresh) est aussi gated par la pertinence', () => {
+  // isFresh lit un cache construit depuis state.products : il faut le semer
+  // pour exercer réellement le chemin +10 (revue PR #257).
+  const nouveauHorsSujet = {
+    id: 201,
+    name: 'Sandales mixtes',
+    category_name: 'Chaussures',
+    popularity_score: 0,
+    created_at: new Date().toISOString(),
+  };
+  const nouveauPertinent = {
+    id: 202,
+    name: 'Lampe solaire',
+    popularity_score: 0,
+    created_at: new Date().toISOString(),
+  };
+  const ancienPertinent = { id: 203, name: 'Lampe solaire', popularity_score: 0 };
+  state.products = [nouveauHorsSujet, nouveauPertinent, ancienPertinent];
+  try {
+    assert.equal(calculateSearchScore('lampe', nouveauHorsSujet), 0);
+    assert.ok(
+      calculateSearchScore('lampe', nouveauPertinent) >
+      calculateSearchScore('lampe', ancienPertinent)
+    );
+  } finally {
+    state.products = [];
+  }
 });
 
 test('fuzzySearch retourne une liste vide pour une requête vide', () => {
