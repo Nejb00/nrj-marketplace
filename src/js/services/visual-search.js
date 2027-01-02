@@ -2,7 +2,7 @@
 import { state } from '../core/state.js';
 import { escapeHtml } from '../utils/escape-html.js';
 import { formatPrice } from '../utils/format.js';
-import { thumbImg, thumb } from '../utils/images.js';
+import { thumbImg, thumb, cardSrcset, CARD_SIZES } from '../utils/images.js';
 import { showToast } from '../utils/dom-helpers.js';
 
 const INDEX_KEY = 'nrj_visual_index';
@@ -280,7 +280,7 @@ async function searchByImage(file) {
     grid.innerHTML = results.length
       ? results.map(r => `
         <div class="rec-card" data-product-id="${r.id}">
-          <div class="rec-card-img">${r.image ? thumbImg(r.image, r.name, 300, 400) : '📦'}</div>
+          <div class="rec-card-img">${r.image ? thumbImg(r.image, r.name, 300, 400, '', { srcset: cardSrcset(r.image), sizes: CARD_SIZES }) : '📦'}</div>
           <div class="rec-card-overlay">
             <div class="rec-card-name">${escapeHtml(r.name)}</div>
             <div class="rec-card-bottom">

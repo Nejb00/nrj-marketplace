@@ -16,6 +16,7 @@ test('catalogue first paint limits eager images and defers cart recommendations'
   assert.match(config, /PRELOAD_CONCURRENCY = 2/);
   assert.match(lazyLoading, /return \{ loading: 'eager', fetchpriority: 'high' \}/);
   assert.match(renderer, /loadOpts = imageLoadOpts\(index\)/);
-  assert.match(renderer, /thumbImg\(p\.image, p\.name, 300, 400, '', loadOpts\)/);
+  // Srcset adaptatif : loadOpts étalé + srcset/sizes, lazy loading inchangé
+  assert.match(renderer, /thumbImg\(p\.image, p\.name, 300, 400, '', \{ \.\.\.loadOpts, srcset: cardSrcset\(p\.image\), sizes: CARD_SIZES \}\)/);
   assert.match(cartPanel, /renderProductCardHTML\(p, i, \{ loading: 'lazy' \}\)/);
 });

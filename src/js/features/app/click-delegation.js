@@ -13,6 +13,9 @@ import { openOrderModal, sendWhatsAppOrder } from '../../services/checkout.js';
 import { cancelDirectPurchase } from '../../services/direct-purchase.js';
 import { startMobileMoneyPayment, initMobileMoneyPaymentUi } from '../../services/payment/mobile-money-checkout.js';
 import { openProductModal, closeProductModal } from '../product/modal-render.js';
+import { fetchProductDetailsShared } from '../product/modal-state.js';
+import { getProductGalleryForSelection } from '../../services/product-variants-media.js';
+import { preloadImage, modalVariantFor, connectionCap, getConnection } from '../../utils/images.js';
 import { openEditModal } from '../product/product-edit-form.js';
 import { updateProduct } from '../product/product-edit-save.js';
 import { hideSearchDropdown } from '../../services/search-dropdown.js';
@@ -61,7 +64,7 @@ document.addEventListener('click', e => {
   const removeBtn = e.target.closest('[data-action="cart-remove"]'); if (removeBtn) { e.stopPropagation(); removeCartItemAnimated(parseInt(removeBtn.dataset.index), removeBtn.closest('.cart-item')); return; }
   const incBtn = e.target.closest('[data-action="cart-increase"]'); if (incBtn) { changeQty(parseInt(incBtn.dataset.index), 1); return; }
   const decBtn = e.target.closest('[data-action="cart-decrease"]'); if (decBtn) { changeQty(parseInt(decBtn.dataset.index), -1); return; }
-  const recCard = e.target.closest('.rec-card'); if (recCard) { openProductModal(parseInt(recCard.dataset.productId)); return; }
+  const recCard = e.target.closest('.rec-card'); if (recCard) { recCard.classList.remove('product-card--pressed'); openProductModal(parseInt(recCard.dataset.productId), null, recCard); return; }
   const catCard = e.target.closest('.category-card'); if (catCard) {
     const catId = catCard.dataset.category;
     const label = getCategoryName(catId) || catId;
@@ -73,7 +76,57 @@ document.addEventListener('click', e => {
   const acctAction = e.target.closest('[data-account-action]');
   if (acctAction) { handleAccountAction(acctAction.dataset.accountAction); return; }
   const card = e.target.closest('.product-card');
-  if (card && !e.target.closest('.product-card-add') && !e.target.closest('.fav-icon') && !e.target.closest('.product-edit-btn')) openProductModal(parseInt(card.dataset.productId));
+  if (card && !e.target.closest('.product-card-add') && !e.target.closest('.fav-icon') && !e.target.closest('.product-edit-btn')) {
+    card.classList.remove('product-card--pressed');
+    openProductModal(parseInt(card.dataset.productId), null, card);
+  }
+});
+
+/* Feedback immédiat + préfetch au tap sur une carte produit ou recommandation
+   (couvre tactile et souris). Mêmes exclusions que le handler clic : pas de
+   préfetch sur les boutons d'action de la carte. Aucun tracking au
+   pointerdown : le suivi (trackPopularity/trackView…) a lieu à l'ouverture.
+   Le cache de promesses est partagé avec openProductModal → pas de double
+   requête quand le clic suit le tap.
+   Préchargement carrousel : dès pointerdown, précharge les URLs modal des
+   images galerie connues du catalogue (max 6, dédupliqué via Set module). */
+document.addEventListener('pointerdown', (e) => {
+    const card = e.target.closest('.product-card, .rec-card');
+    if (!card) return;
+    if (e.target.closest('[data-action="add-to-cart"], [data-action="toggle-favorite"], [data-action="edit-product"], .product-card-add, .fav-icon, .product-edit-btn')) return;
+    const pid = Number(card.dataset.productId);
+    if (!Number.isInteger(pid) || pid <= 0) return;
+    card.classList.add('product-card--pressed');
+    const release = () => card.classList.remove('product-card--pressed');
+    card.addEventListener('pointerup', release, { once: true });
+    card.addEventListener('pointercancel', release, { once: true });
+    card.addEventListener('pointerleave', release, { once: true });
+
+    // 1. Préfetch détail produit (existant)
+    void fetchProductDetailsShared(pid);
+
+    // 2. Préchargement carrousel : images galerie du produit catalogue
+    const p = state.products.find((pr) => pr.id === pid);
+    if (p) {
+        // Récupérer la galerie pour la sélection par défaut (couleur/taille non spécifiées)
+        const gallery = getProductGalleryForSelection(p);
+        const urls = gallery.map((media) => media.url).filter(Boolean);
+        // Borné à max 6 images, dédupliqué via preloadImage (Set module-level)
+        const limitedUrls = urls.slice(0, 6);
+        // Connexion lente (saveData / 2g / 3g) : différer les préchargements
+        // non critiques — seule la première image (upgrade héro) part au
+        // pointerdown, les suivantes seront chargées à l'ouverture par le srcset.
+        const capped = connectionCap(getConnection()) !== null;
+        limitedUrls.forEach((url, idx) => {
+            if (capped && idx > 0) return;
+            // Première image : priorité high (pour l'upgrade héro), autres : low
+            const priority = idx === 0 ? 'high' : 'low';
+            // Variante adaptative = celle que le carrousel choisira (même
+            // calcul modalVariantFor côté fiche) → zéro double téléchargement.
+            const variant = modalVariantFor(url);
+            void preloadImage(url, variant.w, variant.h, 'contain', { priority });
+        });
+    }
 });
 
 document.getElementById('modalCloseBtn')?.addEventListener('click', () => { if (state.modalOpen) closeProductModal(); });
