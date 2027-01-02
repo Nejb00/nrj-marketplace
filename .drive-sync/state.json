@@ -325,8 +325,8 @@
       "driveMd5": "e110104578fac3b4a7596201ea2df148"
     },
     "index.html": {
-      "githubSha": "c928b57238cbbc11688370ff6e37a5581b7b5ab0",
-      "driveMd5": "1d11f3235143922414fc312066d835eb"
+      "githubSha": "d8d21663028cb377355789c34d876ffcd734e7af",
+      "driveMd5": "e3756aa8d2e6a1ed5edbcaafcfea7eeb"
     },
     "package-lock.json": {
       "githubSha": "f0db4eab8ee4f3b466ef4c79466d10d7a6c9dc4f",
@@ -339,6 +339,10 @@
     "playwright.config.mjs": {
       "githubSha": "dfb351151661876d0bc1d2b0d2e6d19991bb6f85",
       "driveMd5": "d20456213d5eac21af8a771cd2703e65"
+    },
+    "public/404.html": {
+      "githubSha": "42f689362995a3bc74c9c5b399cb6b4ca9795f7a",
+      "driveMd5": "18b5af81c948c992796c5a5337ff45cf"
     },
     "public/Hr": {
       "githubSha": "755d0629ab9b927d669f2476729886bf48958b47",
@@ -597,12 +601,12 @@
       "driveMd5": "fc509d7d9d638f30651cfd4a17c07f7f"
     },
     "src/css/components/product-card.css": {
-      "githubSha": "6e0d6d4fe286ff001fc614442260cf5591bd4a26",
-      "driveMd5": "a7bd349118dfc14c6ce61215caf1caeb"
+      "githubSha": "272a5e4b42a2389210744ffd75334261d984b795",
+      "driveMd5": "3eb750672997435b65f2fd0ee2556872"
     },
     "src/css/components/product-modal.css": {
-      "githubSha": "4b1bd30edffa16a036e3d7fcdf673d489f3287d5",
-      "driveMd5": "ab7794db5f6a63fc6c395d1f63d5c69c"
+      "githubSha": "319cd19756b8c0224b832b9560e8a7c48f81efd8",
+      "driveMd5": "cedb3d06321c89bbb23a88079d39b6ea"
     },
     "src/css/components/search-bar.css": {
       "githubSha": "dda2f75c74f5044b7fd0d83a17932345fd567153",
@@ -621,8 +625,8 @@
       "driveMd5": "bf77ae47d469972db2d631acefb55b6d"
     },
     "src/css/main.css": {
-      "githubSha": "021dfe4afac08d058dfaa3fb51358f5a230a90ea",
-      "driveMd5": "3ec7e9a725dd205557ad794467d69d4c"
+      "githubSha": "5fb65ef034c0b3ba060ce0eb70d429e8c6d4625d",
+      "driveMd5": "39d67188d89cc3f616db5ec6058bc8a7"
     },
     "src/css/themes/fluo-theme.css": {
       "githubSha": "62ce0f319e741ec1644bdac8e7a60815b0f4d3b3",
@@ -637,8 +641,8 @@
       "driveMd5": "a412d66e7ab81a92b937f795b5d8c06e"
     },
     "src/js/api/api.js": {
-      "githubSha": "c71bc3d93014cd2a896f864bef1672e82b457c6c",
-      "driveMd5": "91900e9829f6fe30119b55a733f423fe"
+      "githubSha": "6b4e6d692900b5fecb0daddb59b13c4558abcb2a",
+      "driveMd5": "e33de18a2678b9984a9e94308b8bc51a"
     },
     "src/js/api/product-import-api.js": {
       "githubSha": "831ecea8205cf65f44c89e9233533310b9451ac5",
@@ -749,12 +753,12 @@
       "driveMd5": "2512e0bd1135d24f71bcb8e492d307f3"
     },
     "src/js/features/catalogue/catalogue-init.js": {
-      "githubSha": "b87a8d62f50d9b15b1cf61c9b50e5ae8d743a659",
-      "driveMd5": "fd5ce00d95630bc6bb0b3c90ab5e940c"
+      "githubSha": "f67b1cbfdfe31dec5956a3b4bb33f6c2469afc0c",
+      "driveMd5": "9479c0bb0a69b090a7c1e2661f6f6062"
     },
     "src/js/features/catalogue/categories-page.js": {
-      "githubSha": "3fbb4d9b9c0d72b9fa1dff5a3547dac15395de02",
-      "driveMd5": "ad21420fead038296b6588cb426afad9"
+      "githubSha": "92892192f4b8e431a3f840c5529cef6305989d8e",
+      "driveMd5": "d3a0f60c8661adfaf3b0157586188ecf"
     },
     "src/js/features/catalogue/categories-popular.js": {
       "githubSha": "e0c0070a67ad6151e0f7f9ee249c7508d5ac21c2",
@@ -845,8 +849,8 @@
       "driveMd5": "4c32f3a0beb91acb51298ca336ebebbf"
     },
     "src/js/features/product/modal-render.js": {
-      "githubSha": "ad32ca988f49fc4f8f26417b19788cde9cef43b1",
-      "driveMd5": "9445fbb530b6447851e94063be796593"
+      "githubSha": "51fa8d63989497b978f138ab1599b00f47dc5ae5",
+      "driveMd5": "a37551970c31acb524e566068260b4f0"
     },
     "src/js/features/product/modal-state.js": {
       "githubSha": "0834706fe425393a89a91de0cdb28d8a4e491ee7",
@@ -869,8 +873,8 @@
       "driveMd5": "693ad607ddf3a5ff9fd9bbf2be80aef1"
     },
     "src/js/features/search/search-view.js": {
-      "githubSha": "54a8b93636b6516c10a125e48b6b30cfc30318f7",
-      "driveMd5": "49ba6230367c7c8eabb6a7d9bb3fd75c"
+      "githubSha": "11728bc76052f82ea19b12425acd3c724ba6c7d6",
+      "driveMd5": "3f6cb4b13bd2bd97c0b7051a78361b0c"
     },
     "src/js/main.js": {
       "githubSha": "4ef2ecd9ebb783950599c0dd4b7a93cd174145ad",
@@ -1001,8 +1005,8 @@
       "driveMd5": "1ad718e6fb37eed8e30132502fe2d502"
     },
     "src/js/utils/fuzzy-search.js": {
-      "githubSha": "eb6cff22f38592f6ba18c617941177e24c409be1",
-      "driveMd5": "4f71ae1f24dc820278d83ad5e3d8c3cf"
+      "githubSha": "50c66e0995f462caee7c8456d7eb240d76f517d7",
+      "driveMd5": "b7f5a4445d27fa597881b73ea7664bf3"
     },
     "src/js/utils/images.js": {
       "githubSha": "ea7dab87a349422bf307e16188584fcd8fe42ad4",
@@ -1229,8 +1233,8 @@
       "driveMd5": "d1beac4773ff9456fd7fbdd1adabb0a9"
     },
     "test/fuzzy-search.test.js": {
-      "githubSha": "0812dfef8529af76b35e15461e0d735856d0d2bd",
-      "driveMd5": "b3a85d688b4e63fa66d3feb6d298963a"
+      "githubSha": "f42c5fa711ad863514d636804242e2c5a732059a",
+      "driveMd5": "592db09cb399e22f168ac2d0ee39257b"
     },
     "test/git-pr-intelligence.test.js": {
       "githubSha": "22b1ab744050d56ce88127576e86f79b88bf500e",
@@ -1497,5 +1501,5 @@
       "driveMd5": "80d2a92f245667fbf5a8de53ceba0af1"
     }
   },
-  "updatedAt": "2027-01-02T00:43:16.167Z"
+  "updatedAt": "2027-01-02T00:53:53.408Z"
 }
