@@ -231,7 +231,10 @@ export async function openProductModal(pid, initialSelection = null, originEl = 
 
     // URL de l'image carte (thumb 300x400 cover) pour peinture instantanée première slide
     // Seulement si la première image galerie == image principale du produit
-    const cardImgUrl = originImg ? originImg.src : null;
+    // currentSrc d'abord : avec srcset sur les cartes, l'URL réellement
+    // téléchargée (variante choisie par le navigateur) peut différer de
+    // l'attribut src. Peindre depuis currentSrc = cache hit garanti.
+    const cardImgUrl = originImg ? (originImg.currentSrc || originImg.src) : null;
 
     const useHero = !!originEl && !!originImg && !isVideoFirst;
     const modal = document.getElementById('productModal');

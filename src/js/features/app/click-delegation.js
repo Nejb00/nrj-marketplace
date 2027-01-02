@@ -15,7 +15,7 @@ import { startMobileMoneyPayment, initMobileMoneyPaymentUi } from '../../service
 import { openProductModal, closeProductModal } from '../product/modal-render.js';
 import { fetchProductDetailsShared } from '../product/modal-state.js';
 import { getProductGalleryForSelection } from '../../services/product-variants-media.js';
-import { preloadImage } from '../../utils/images.js';
+import { preloadImage, modalVariantFor, connectionCap, getConnection } from '../../utils/images.js';
 import { openEditModal } from '../product/product-edit-form.js';
 import { updateProduct } from '../product/product-edit-save.js';
 import { hideSearchDropdown } from '../../services/search-dropdown.js';
@@ -113,10 +113,18 @@ document.addEventListener('pointerdown', (e) => {
         const urls = gallery.map((media) => media.url).filter(Boolean);
         // Borné à max 6 images, dédupliqué via preloadImage (Set module-level)
         const limitedUrls = urls.slice(0, 6);
+        // Connexion lente (saveData / 2g / 3g) : différer les préchargements
+        // non critiques — seule la première image (upgrade héro) part au
+        // pointerdown, les suivantes seront chargées à l'ouverture par le srcset.
+        const capped = connectionCap(getConnection()) !== null;
         limitedUrls.forEach((url, idx) => {
+            if (capped && idx > 0) return;
             // Première image : priorité high (pour l'upgrade héro), autres : low
             const priority = idx === 0 ? 'high' : 'low';
-            void preloadImage(url, 800, 1200, 'contain', { priority });
+            // Variante adaptative = celle que le carrousel choisira (même
+            // calcul modalVariantFor côté fiche) → zéro double téléchargement.
+            const variant = modalVariantFor(url);
+            void preloadImage(url, variant.w, variant.h, 'contain', { priority });
         });
     }
 });

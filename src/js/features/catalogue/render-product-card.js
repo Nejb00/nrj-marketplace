@@ -4,11 +4,12 @@ import { state } from '../../core/state.js';
 import { escapeHtml } from '../../utils/escape-html.js';
 import { formatPrice } from '../../utils/format.js';
 import { generateBadgesHTML } from '../../utils/badges.js';
-import { thumbImg } from '../../utils/images.js';
+import { thumbImg, cardSrcset, CARD_SIZES } from '../../utils/images.js';
 import { imageLoadOpts } from '../../services/lazy-loading.js';
 
 export function renderProductCardHTML(p, index = 0, loadOpts = imageLoadOpts(index)) {
-    const img = p.image ? thumbImg(p.image, p.name, 300, 400, '', loadOpts) : '';
+    // srcset adaptatif (grille réelle via CARD_SIZES) ; lazy loading conservé.
+    const img = p.image ? thumbImg(p.image, p.name, 300, 400, '', { ...loadOpts, srcset: cardSrcset(p.image), sizes: CARD_SIZES }) : '';
     const hasVideo = !!(p.video_url && String(p.video_url).trim());
     const videoBadge = hasVideo
         ? '<span class="product-card-video-badge" aria-hidden="true" title="Vidéo disponible">▶️</span>'

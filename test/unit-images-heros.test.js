@@ -42,7 +42,9 @@ test('modal-carousel.js : buildCarousel accepte initialCardImgUrl, réutilise n�
     assert.match(carousel, /data-slide-index/);
     assert.match(carousel, /object-fit:cover/);
     // Planification upgrade asynchrone avec preloadImage + upgradeImage
-    assert.match(carousel, /preloadImage\(upgradeOriginal, 800, 1200, 'contain', \{ priority: 'high' \}\)/);
+    // (variante adaptative modalVariantFor, plus de 800x1200 forcé)
+    assert.match(carousel, /preloadImage\(upgradeOriginal, variant\.w, variant\.h, 'contain', \{ priority: 'high' \}\)/);
+    assert.match(carousel, /modalVariantFor\(upgradeOriginal\)/);
     assert.match(carousel, /upgradeImage\(imgEl, upgradeSrc/);
     // Gardes anti-course dans l'upgrade (utilise getModalGeneration -> window.nrjModalGeneration)
     assert.match(carousel, /const generation = getModalGeneration\(\);/);
@@ -54,8 +56,8 @@ test('modal-carousel.js : buildCarousel accepte initialCardImgUrl, réutilise n�
 
 test('modal-render.js : openProductModal extrait cardImgUrl et le transmet à renderProduct/buildCarousel', async () => {
     const render = await read('../src/js/features/product/modal-render.js');
-    // Extraction cardImgUrl depuis originImg
-    assert.match(render, /const cardImgUrl = originImg \? originImg\.src : null;/);
+    // Extraction cardImgUrl depuis originImg (currentSrc : variante srcset réellement en cache)
+    assert.match(render, /const cardImgUrl = originImg \? \(originImg\.currentSrc \|\| originImg\.src\) : null;/);
     // Passage à renderProduct dans applyUpdate (héros)
     assert.match(render, /renderProduct\(displayProduct, \{ initialSelection, showSkeleton, deferOptionsPanel: !fullProductCached, initialCardImgUrl: cardImgUrl \}\)/);
     // Passage à renderProduct dans repli (non-héros)
@@ -69,13 +71,15 @@ test('click-delegation.js : pointerdown précharge galerie carousel (max 6, déd
     const click = await read('../src/js/features/app/click-delegation.js');
     // Import getProductGalleryForSelection et preloadImage
     assert.match(click, /import \{ getProductGalleryForSelection \} from '\.\.\/\.\.\/services\/product-variants-media\.js';/);
-    assert.match(click, /import \{ preloadImage \} from '\.\.\/\.\.\/utils\/images\.js';/);
+    assert.match(click, /import \{ preloadImage, modalVariantFor, connectionCap, getConnection \} from '\.\.\/\.\.\/utils\/images\.js';/);
     // Logique préchargement dans pointerdown
     assert.match(click, /Préchargement carrousel/);
     assert.match(click, /getProductGalleryForSelection\(p\)/);
     assert.match(click, /slice\(0, 6\)/);
     assert.match(click, /priority = idx === 0 \? 'high' : 'low'/);
-    assert.match(click, /preloadImage\(url, 800, 1200, 'contain', \{ priority \}\)/);
+    // Préchargement aligné sur la variante adaptative (écran + connexion)
+    assert.match(click, /modalVariantFor\(url\)/);
+    assert.match(click, /preloadImage\(url, variant\.w, variant\.h, 'contain', \{ priority \}\)/);
 });
 
 test('product-modal.css : view-transition-old/new nrj-hero ont border-radius + box-shadow', async () => {

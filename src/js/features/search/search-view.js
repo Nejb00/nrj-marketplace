@@ -4,7 +4,7 @@ import { formatPrice } from '../../utils/format.js';
 import { debounce } from '../../utils/dom-helpers.js';
 import { calculateSearchScore } from '../../utils/fuzzy-search.js';
 import { generateBadgesHTML } from '../../utils/badges.js';
-import { thumbImg } from '../../utils/images.js';
+import { thumbImg, cardSrcset, CARD_SIZES } from '../../utils/images.js';
 import { imageLoadOpts, injectLcpPreloads, preloadProductThumbs } from '../../services/lazy-loading.js';
 
 let searchViewStaticBound = false;
@@ -272,7 +272,8 @@ function displaySearchResults(results) {
   noResults.style.display = 'none';
 
   grid.innerHTML = results.map((p, idx) => {
-    const img = p.image ? thumbImg(p.image, p.name, 300, 400, '', imageLoadOpts(idx)) : '';
+    // srcset adaptatif comme les cartes catalogue (même grille visuelle).
+    const img = p.image ? thumbImg(p.image, p.name, 300, 400, '', { ...imageLoadOpts(idx), srcset: cardSrcset(p.image), sizes: CARD_SIZES }) : '';
     const isFav = state.favorites.includes(p.id);
     const editBtn = state.isAdminLoggedIn
       ? `<button class="product-edit-btn" data-action="edit-product" data-id="${p.id}" aria-label="Modifier le produit">✏️</button>`

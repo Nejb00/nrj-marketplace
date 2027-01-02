@@ -1,7 +1,7 @@
 // ═══ Fiche produit — carrousel (images + vidéo + points) ═══
 // Éclaté de product-modal.js (refacto-archi) — logique strictement identique.
 import { escapeHtml } from '../../utils/escape-html.js';
-import { modalImg, preloadImage, upgradeImage, getModalGeneration, thumb } from '../../utils/images.js';
+import { modalImg, preloadImage, upgradeImage, getModalGeneration, thumb, modalVariantFor } from '../../utils/images.js';
 import { modalCtx } from './modal-state.js';
 
 export function updateCarouselDots(sc, dc, index) {
@@ -57,7 +57,9 @@ function buildImageSlideHTML(url, alt, opts = {}) {
         // data-upgrade-src = URL modal (800x1200 contain) pour upgrade asynchrone
         const cardThumbUrl = firstSlideUpgrade.cardUrl;
         const modalThumbUrl = firstSlideUpgrade.modalUrl;
-        const onerr = `this.onerror=function(){this.onerror=null;this.classList.add('loaded');};this.src=this.dataset.full||this.src;this.removeAttribute('data-full');this.removeAttribute('data-ts');`;
+        // Repli data-full : srcset/sizes retirés d'abord, sinon le navigateur
+        // re-choisit une variante proxy cassée depuis le srcset restant.
+        const onerr = `this.onerror=function(){this.onerror=null;this.classList.add('loaded');};this.removeAttribute('srcset');this.removeAttribute('sizes');this.src=this.dataset.full||this.src;this.removeAttribute('data-full');this.removeAttribute('data-ts');`;
         return `<div class="carousel-item"><img src="${escapeHtml(cardThumbUrl)}" data-full="${escapeHtml(firstSlideUpgrade.originalUrl)}" data-upgrade-src="${escapeHtml(modalThumbUrl)}" data-upgrade-original="${escapeHtml(firstSlideUpgrade.originalUrl)}" data-slide-index="${firstSlideUpgrade.slideIndex}" alt="${escapeHtml(alt)}" loading="eager" decoding="async" onload="this.classList.add('loaded')" onerror="${onerr}" style="width:100%;height:100%;object-fit:cover;"></div>`;
     }
     // Comportement standard : modalImg (contain)
@@ -102,7 +104,8 @@ export function buildCarousel(opts = {}) {
         if (pendingUpgrade && pendingUpgrade.src !== pendingUpgrade.dataset.upgradeSrc) {
             const generation = getModalGeneration();
             const slideIdx = parseInt(pendingUpgrade.dataset.slideIndex, 10) || 0;
-            void preloadImage(pendingUpgrade.dataset.upgradeOriginal, 800, 1200, 'contain', { priority: 'high' })
+            const pendingVariant = modalVariantFor(pendingUpgrade.dataset.upgradeOriginal);
+            void preloadImage(pendingUpgrade.dataset.upgradeOriginal, pendingVariant.w, pendingVariant.h, 'contain', { priority: 'high' })
                 .then(() => upgradeImage(pendingUpgrade, pendingUpgrade.dataset.upgradeSrc, {
                     generation,
                     slideIndex: slideIdx,
@@ -149,8 +152,11 @@ export function buildCarousel(opts = {}) {
             if (isFirstGalleryImage && cardImageMatches && initialCardImgUrl) {
                 // URL carte : thumb 300x400 cover (déjà affichée dans la carte)
                 const cardThumbUrl = initialCardImgUrl;
-                // URL modal : thumb 800x1200 contain
-                const modalThumbUrl = thumb(u, 800, 1200, 'contain');
+                // URL modal : variante adaptative (écran + connexion) que le
+                // navigateur choisira pour la fiche — pas un 800 forcé. Le
+                // pointerdown précharge la même URL (modalVariantFor) → cache
+                // partagé, zéro double téléchargement.
+                const modalThumbUrl = modalVariantFor(u).url;
 
                 slideHTML = buildImageSlideHTML(u, p.name, {
                     firstSlideUpgrade: {
@@ -181,7 +187,9 @@ export function buildCarousel(opts = {}) {
                     // Génération capturée AVANT l'attente: si la fiche change
                     // pendant le préchargement, l'upgrade doit être abandonné.
                     const generation = getModalGeneration();
-                    preloadImage(upgradeOriginal, 800, 1200, 'contain', { priority: 'high' })
+                    // Même variante que le préchargement pointerdown (modalVariantFor)
+                    const variant = modalVariantFor(upgradeOriginal);
+                    preloadImage(upgradeOriginal, variant.w, variant.h, 'contain', { priority: 'high' })
                         .then(() => {
                             return upgradeImage(imgEl, upgradeSrc, {
                                 generation,

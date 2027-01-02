@@ -2,7 +2,7 @@
 // Éclaté de product-modal.js (refacto-archi) — logique strictement identique.
 import { state } from '../../core/state.js';
 import { escapeHtml } from '../../utils/escape-html.js';
-import { thumbImg } from '../../utils/images.js';
+import { thumbImg, cardSrcset, CARD_SIZES } from '../../utils/images.js';
 import { getRelatedProducts } from '../../api/api.js';
 
 async function buildRecommendations(currentProduct) {
@@ -57,7 +57,7 @@ export async function renderRecommendations(p, isValid = () => true) {
 
     carousel.innerHTML = rec.map(r => `
         <div class="rec-card" data-product-id="${r.id}">
-            <div class="rec-card-img">${r.image ? thumbImg(r.image, r.name, 300, 400) : '📦'}</div>
+            <div class="rec-card-img">${r.image ? thumbImg(r.image, r.name, 300, 400, '', { srcset: cardSrcset(r.image), sizes: CARD_SIZES }) : '📦'}</div>
             <div class="rec-card-overlay">
                 <div class="rec-card-name">${escapeHtml(r.name)}</div>
                 <div class="rec-card-bottom">
