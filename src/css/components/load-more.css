@@ -1,0 +1,97 @@
+/* ── Load more : sentinel scroll infini, message de chargement et bouton "Charger plus" ──
+   Cibles JS (pagination.js) : #loadMoreSentinel, #loadingMessage, .load-more-wrap, .load-more-btn.
+   Toutes les couleurs viennent des variables de theme (--nrj-* / --primary / --surface / --text / --border),
+   aucune couleur en dur. Beau en theme clair comme en theme sombre. */
+
+/* Sentinel : cible d'intersection du scroll infini (setupObserver, rootMargin 400px).
+   Invisible mais occupe assez d'espace pour etre detectable par l'IntersectionObserver.
+   Le JS pilote display (block/none) et height/minHeight (40px / 0). */
+#loadMoreSentinel {
+    display: block;
+    min-height: 40px;
+    height: 40px;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Message "Chargement..." : affiche/cacher par le JS (loadMoreProducts, display block/none). */
+#loadingMessage {
+    display: none;
+    margin: 0 auto var(--nrj-space-5);
+    color: var(--nrj-text-muted);
+    font-family: var(--nrj-font-body);
+    font-size: var(--nrj-font-size-sm);
+    font-weight: 500;
+    letter-spacing: 0.2px;
+    text-align: center;
+    animation: pulse 1.2s infinite ease-in-out;
+}
+
+#loadingMessage::before {
+    content: "";
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: var(--nrj-space-2);
+    border: 2px solid color-mix(in srgb, var(--nrj-text-muted) 45%, transparent);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: -0.125em;
+}
+
+/* Wrapper centre, padding vertical genereux. Padding-bottom assez grand pour que le
+   bouton ne passe jamais sous la navigation mobile fixe (body padding-bottom: 84px + safe-area). */
+.load-more-wrap {
+    display: flex;
+    justify-content: center;
+    padding: var(--nrj-space-6) 0 calc(var(--nrj-space-6) * 3);
+}
+
+/* Bouton pilule, accessible et theme-agnostique (variables uniquement). */
+.load-more-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--nrj-space-2);
+    min-height: var(--nrj-control-min); /* 44px */
+    min-width: 150px;
+    padding: 0 var(--nrj-space-5);
+    border-radius: var(--nrj-radius-pill);
+    border: 1px solid var(--nrj-border);
+    background: var(--nrj-surface);
+    color: var(--nrj-text);
+    font-family: var(--nrj-font-body);
+    font-size: var(--nrj-font-size-sm);
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    transition: background var(--nrj-motion-base) ease, border-color var(--nrj-motion-base) ease,
+                color var(--nrj-motion-base) ease, transform var(--nrj-motion-fast) ease,
+                box-shadow var(--nrj-motion-base) ease;
+    box-shadow: var(--nrj-shadow-soft);
+}
+
+.load-more-btn:hover {
+    background: color-mix(in srgb, var(--nrj-accent) 12%, var(--nrj-surface));
+    border-color: var(--nrj-accent);
+    transform: translateY(-1px);
+    box-shadow: var(--nrj-shadow-floating);
+}
+
+.load-more-btn:active {
+    transform: scale(0.97);
+    box-shadow: var(--nrj-shadow-soft);
+}
+
+.load-more-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--nrj-accent) 35%, transparent), var(--nrj-shadow-soft);
+}
+
+.load-more-btn:disabled {
+    opacity: var(--nrj-disabled-opacity);
+    cursor: not-allowed;
+    transform: none;
+}
