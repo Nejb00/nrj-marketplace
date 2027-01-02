@@ -28,11 +28,11 @@
   },
   "dependencies": {
     "@octokit/rest": "^22.0.1",
-    "@supabase/supabase-js": "^2.117.3",
+    "@supabase/supabase-js": "^2.121.0",
     "googleapis": "^185.0.0"
   },
   "devDependencies": {
-    "vite": "^8.3.4"
+    "vite": "^8.4.6"
   },
   "overrides": {
     "uuid": "^11.1.1",
