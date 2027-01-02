@@ -11,6 +11,12 @@
     display: none;
 }
 
+/* Le compteur de commandes n'existe pas en mobile : rien ne s'affiche, le
+   rendu mobile reste strictement inchangé. */
+.product-card-orders {
+    display: none;
+}
+
 /* Dropdown suggestions restauré dans le DOM : jamais visible en mobile,
    même après un redimensionnement desktop -> mobile dropdown ouvert. */
 @media (max-width: 1023.98px) {
@@ -182,6 +188,25 @@
         justify-content: safe center;
     }
 
+    /* ── Grille produits : centrée comme le header (max 1240px), gouttières
+       page, écart 14px — cohérence visuelle avec la recherche centrée ── */
+    #productsGrid {
+        max-width: var(--nrj-content-max);
+        margin-left: auto;
+        margin-right: auto;
+        padding-left: var(--nrj-page-gutter);
+        padding-right: var(--nrj-page-gutter);
+        box-sizing: border-box;
+        gap: 14px;
+    }
+
+    /* Nombre de commandes sous le prix : libellé secondaire, petit corps. */
+    .product-card-orders {
+        display: block;
+        color: var(--text-secondary);
+        font-size: 0.72rem;
+    }
+
     /* ── Nav bas masquée sur desktop (pas de double navigation) ── */
     .main-nav {
         display: none;
@@ -199,5 +224,17 @@
         width: min(var(--nrj-content-max), 100%);
         max-width: var(--nrj-content-max);
         margin: 0 auto;
+    }
+}
+
+@media (min-width: 1280px) {
+    #productsGrid {
+        grid-template-columns: repeat(5, 1fr) !important;
+    }
+}
+
+@media (min-width: 1600px) {
+    #productsGrid {
+        grid-template-columns: repeat(6, 1fr) !important;
     }
 }
