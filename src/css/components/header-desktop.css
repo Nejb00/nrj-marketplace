@@ -1,0 +1,515 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+   HEADER DESKTOP — façon Temu, à partir de 1024px.
+   Mobile (< 1024px) : tout ce bloc est display:none ; le header mobile et la
+   nav bas restent strictement inchangés. Un seul DOM, une seule logique.
+   Aucune couleur en dur : uniquement var(--*) et rgba() noir/blanc.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+ /* Hors média query : masqué sur mobile, rien ne bouge en dessous de 1024px. */
+.header-logo-desktop,
+.header-actions-desktop {
+    display: none;
+}
+
+/* ── Navigation catégories PC : wrapper transparent sur mobile ───────────────
+   Sur mobile (<1024px) le wrapper ne doit rien changer au flux : display:contents
+   le rend invisible au layout, et les flèches sont display:none.
+   Ainsi le layout mobile reste bit-à-bit identique (doigt suffisant, pas de scrollbar). */
+.category-row-wrap {
+    display: contents;
+}
+.category-nav-btn {
+    display: none;
+}
+
+/* Le compteur de commandes n'existe pas en mobile : rien ne s'affiche, le
+   rendu mobile reste strictement inchangé. */
+.product-card-orders {
+    display: none;
+}
+
+/* Dropdown suggestions restauré dans le DOM : jamais visible en mobile,
+   même après un redimensionnement desktop -> mobile dropdown ouvert. */
+@media (max-width: 1023.98px) {
+    #searchDropdown {
+        display: none !important;
+    }
+}
+
+@media (min-width: 1024px) {
+    /* ── Ligne 1 du header : logo | recherche centrée | actions ── */
+    .search-bubble-full {
+        display: grid;
+        grid-template-columns: minmax(140px, 1fr) minmax(320px, 640px) minmax(320px, 1fr);
+        align-items: center;
+        gap: 1rem;
+        max-width: var(--nrj-content-max);   /* 1240px */
+        margin: 0 auto;
+        padding: 0.6rem var(--nrj-page-gutter);
+    }
+
+    /* Logo NRJ à gauche : texte gras, accent orange sur NRJ, jamais de retour à la ligne */
+    .header-logo-desktop {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.35rem;
+        color: var(--text);
+        font-weight: 700;
+        font-size: 1.15rem;
+        text-decoration: none;
+        white-space: nowrap;
+        justify-self: start;
+    }
+    .header-logo-desktop:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 30%, transparent);
+        border-radius: var(--nrj-radius-sm);
+    }
+    .header-logo-desktop .logo-word {
+        color: var(--primary);
+        font-weight: 800;
+    }
+    .header-logo-desktop .logo-label {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        font-weight: 600;
+    }
+
+    /* ── Champ de recherche affiché en dur sur desktop ──
+       L'attribut [hidden] reste dans le HTML ; ce CSS le surmonte (spécificité
+       égale à #searchInput[hidden] de search-bar.css, mais cette feuille est
+       importée après). #searchInput garde ses bindings vivants (search-bar-bindings.js). */
+    #tapToSearch {
+        display: none;
+    }
+
+    .search-bubble-full #searchInput {
+        display: block;            /* affiche l'input malgré l'attribut [hidden] */
+        flex: 1;
+        min-width: 0;
+        height: var(--nrj-control-min);   /* 44px */
+        background: color-mix(in srgb, var(--surface) 70%, transparent);
+        border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+        border-radius: var(--nrj-radius-pill);
+        padding: 0 1rem;
+        color: var(--text);
+        font: inherit;
+        font-size: 0.9rem;
+        outline: none;
+        transition: border-color var(--nrj-motion-base) var(--nrj-ease-standard),
+                    box-shadow var(--nrj-motion-base) var(--nrj-ease-standard);
+    }
+    .search-bubble-full #searchInput::placeholder {
+        color: var(--text-secondary);
+        opacity: 0.85;
+    }
+    .search-bubble-full #searchInput:focus-visible {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+
+    .search-bubble-full .search-bar-container {
+        width: 100%;
+        max-width: 640px;
+        margin: 0;
+        padding: 0;
+        justify-self: center;
+    }
+
+    /* Dropdown suggestions sous le champ, aligné sur le conteneur recherche */
+    .search-bubble-full #searchDropdown {
+        left: 0;
+        right: 0;
+        top: calc(100% + 0.5rem);
+        z-index: 300;
+    }
+    /* La couche recherche (et son dropdown) passe au-dessus des rangées filtres */
+    .header-fixed > .search-bubble-full {
+        z-index: 2;
+    }
+
+    /* ── Actions à droite : icône + libellé, >= 44px ── */
+    .header-actions-desktop {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        justify-self: end;
+    }
+
+    .header-action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        height: var(--nrj-control-min);
+        min-width: var(--nrj-control-min);
+        padding: 0 0.9rem;
+        border-radius: var(--nrj-radius-pill);
+        border: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
+        background: color-mix(in srgb, var(--surface) 60%, transparent);
+        color: var(--text);
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        text-decoration: none;     /* le lien Favoris partage ce style */
+        position: relative;        /* ancrage du badge panier sur le bouton panier */
+        transition: background var(--nrj-motion-fast) var(--nrj-ease-standard),
+                    border-color var(--nrj-motion-fast) var(--nrj-ease-standard),
+                    color var(--nrj-motion-fast) var(--nrj-ease-standard);
+        -webkit-tap-highlight-color: transparent;
+    }
+    .header-action-btn svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        fill: currentColor;
+    }
+    .header-action-btn:hover {
+        color: var(--primary);
+        border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+        background: color-mix(in srgb, var(--primary) 12%, transparent);
+    }
+    .header-action-btn:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+
+    /* Badge panier : ancré en haut à droite du bouton (position:relative dessus) */
+    #headerCartBadge {
+        top: -7px;
+        right: -9px;
+    }
+
+    /* ── Rangées filtres centrées, contenues en 1240px ── */
+    #filterBar,
+    #quickFilters {
+        max-width: var(--nrj-content-max);
+        margin-left: auto;
+        margin-right: auto;
+    }
+    /* safe center : centré si ça tient, sinon défilement accessible dès le
+       premier élément (justify-content:center seul rognerait la gauche). */
+    #filterBar {
+        justify-content: center;
+        justify-content: safe center;
+    }
+    #quickFilters {
+        justify-content: center;
+        justify-content: safe center;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════════
+       Navigation catégories PC (≥1024px) — flèches + glisser souris.
+       Le wrapper .category-row-wrap (créé en JS dans initCategoryRowNav) porte le
+       centrage 1240px ; #filterBar perd son max-width/margin et gagne cursor:grab.
+       Les flèches vivent HORS de #filterBar → survivent à buildFilterBar().
+       Fondu de bord via mask-image piloté par classes .can-scroll-left/right sur le wrapper.
+       Mobile <1024px : .category-row-wrap {display:contents} + .category-nav-btn {display:none}
+       hors media query (plus haut) → layout mobile bit-à-bit identique.
+       ═══════════════════════════════════════════════════════════════════════════════ */
+
+    .category-row-wrap {
+        /* display:block indispensable : sans lui, le display:contents mobile
+           (hors media query) persiste, le wrapper n'a aucune boîte, les flèches
+           se positionnent par rapport à #headerFixed et la barre passe pleine
+           largeur au lieu des 1240px centrés (bug mesuré au premier test). */
+        display: block;
+        position: relative;
+        max-width: var(--nrj-content-max);
+        margin: 0 auto;
+        width: 100%;
+    }
+
+    #filterBar {
+        max-width: none;
+        margin: 0;
+        cursor: grab;
+    }
+    #filterBar.is-dragging {
+        cursor: grabbing;
+        user-select: none;
+    }
+
+    /* Flèches navigation : positionnées de part et d'autre de la barre. */
+    .category-nav-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 1px solid var(--lg-border);
+        background: var(--lg-tint);
+        color: var(--text);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        z-index: 2;
+        transition: opacity 200ms var(--nrj-ease-standard),
+                    transform 200ms var(--nrj-ease-standard),
+                    background 200ms var(--nrj-ease-standard),
+                    border-color 200ms var(--nrj-ease-standard),
+                    visibility 0s linear;
+    }
+    .category-nav-prev {
+        left: 2px;
+    }
+    .category-nav-next {
+        right: 2px;
+    }
+    .category-nav-btn svg {
+        width: 22px;
+        height: 22px;
+        fill: currentColor;
+        flex-shrink: 0;
+    }
+    .category-nav-btn:hover {
+        background: var(--surface);
+    }
+    .category-nav-btn:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+    /* État caché : invisible, hors tab-order, sans pointer-events. */
+    .category-nav-btn.is-hidden {
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+        transition-delay: 0s, 0s, 0s, 0s, 200ms; /* visibility après le fondu */
+    }
+
+    /* Fondu de bord sur #filterBar selon classes sur le wrapper.
+       - can-scroll-left seul : fondu bord gauche seulement.
+       - can-scroll-right seul : fondu bord droit seulement.
+       - les deux : fondu des deux bords. */
+    .category-row-wrap.can-scroll-left:not(.can-scroll-right) #filterBar {
+        -webkit-mask-image: linear-gradient(90deg, transparent 0, black 56px, black 100%);
+        mask-image: linear-gradient(90deg, transparent 0, black 56px, black 100%);
+    }
+    .category-row-wrap.can-scroll-right:not(.can-scroll-left) #filterBar {
+        -webkit-mask-image: linear-gradient(90deg, black 0, black calc(100% - 56px), transparent 100%);
+        mask-image: linear-gradient(90deg, black 0, black calc(100% - 56px), transparent 100%);
+    }
+    .category-row-wrap.can-scroll-left.can-scroll-right #filterBar {
+        -webkit-mask-image: linear-gradient(90deg, transparent 0, black 56px, black calc(100% - 56px), transparent 100%);
+        mask-image: linear-gradient(90deg, transparent 0, black 56px, black calc(100% - 56px), transparent 100%);
+    }
+
+    /* prefers-reduced-motion : transitions flèches instantanées. */
+    @media (prefers-reduced-motion: reduce) {
+        .category-nav-btn {
+            transition: none;
+        }
+        .category-nav-btn.is-hidden {
+            transition-delay: 0s;
+        }
+    }
+
+    /* ── Grille produits : centrée comme le header (max 1240px), gouttières
+       page, écart 14px — cohérence visuelle avec la recherche centrée ── */
+    #productsGrid {
+        max-width: var(--nrj-content-max);
+        margin-left: auto;
+        margin-right: auto;
+        padding-left: var(--nrj-page-gutter);
+        padding-right: var(--nrj-page-gutter);
+        box-sizing: border-box;
+        gap: 14px;
+    }
+
+    /* Nombre de commandes sous le prix : libellé secondaire, petit corps. */
+    .product-card-orders {
+        display: block;
+        color: var(--text-secondary);
+        font-size: 0.72rem;
+    }
+
+    /* ── Nav bas masquée sur desktop (pas de double navigation) ── */
+    .main-nav {
+        display: none;
+    }
+
+    /* La nav bas ayant disparu, on réduit le padding-bas du corps :
+       navigation.css le fixe à 84px + safe-area pour la pill flottante ;
+       base.css définit var(--nav-height) (56px), suffisant sans la nav. */
+    body {
+        padding-bottom: var(--nav-height);
+    }
+
+    /* ── Bulles de sous-catégories centrées sous la barre centrée ── */
+    .header-fixed .subcategory-bubbles {
+        width: min(var(--nrj-content-max), 100%);
+        max-width: var(--nrj-content-max);
+        margin: 0 auto;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════════
+       NRJ-DES (Exaucé) — header « bulle » PC, ≥1024px uniquement.
+
+       Scroll bas franc : #headerFixed entier remonte en translateY de la
+       hauteur exacte de la rangée 1 (.search-bubble-full, portée par
+       --nrj-header-row1-h posée par le JS). Les catégories (#filterBar)
+       restent collées en haut ; seul le contenu de la rangée 1 disparaît.
+
+       Pourquoi translateY et non une hauteur animée : le spacer est maintenu
+       par un ResizeObserver sur #headerFixed (smart-header.js,
+       syncHeaderHeight). Animer la hauteur du header ferait mesurer le spacer
+       à chaque frame et décalerait tout le contenu sous le header (saut de
+       layout). Le translate ne touche à aucune boîte, donc le spacer ne bouge
+       pas : zéro saut de layout. --nrj-header-row1-h donne la distance
+       exacte du translate, mesurée au resize et avant chaque masquage.
+
+       Mobile < 1024px : ce média ne s'applique pas ; le header mobile et ses
+       deux couches restent strictement inchangés.
+
+       Repli documenté 1024–1279px : #quickFilters est dans le flux sous les
+       catégories à ces largeurs (le bloc @media 1280px est inactif), elle
+       reste donc visible quand la rangée 1 est repliée. ≥1280px elle est en
+       position:absolute sur la rangée 1 et part avec elle au repli.
+       ═════════════════════════════════════════════════════════════════════════ */
+
+    .header-fixed {
+        /* Seul le transform est animé : pas de will-change permanent. */
+        transition: transform 320ms cubic-bezier(0.34, 1.25, 0.64, 1);
+    }
+
+    .header-fixed.header-bubble-hidden {
+        transform: translateY(calc(-1 * var(--nrj-header-row1-h, 64px)));
+    }
+
+    /* Rangée 1 (recherche) : fondu bulle au repli.
+       En état caché, visibility bascule après 320ms (fin du translate) :
+       le fondu reste visible, puis la rangée sort du tab order
+       (inert + aria-hidden posés immédiatement par le JS). */
+    .search-bubble-full {
+        transition: opacity 240ms ease,
+                    transform 320ms cubic-bezier(0.34, 1.25, 0.64, 1),
+                    visibility 0s linear;
+        transition-delay: 0s, 0s, 0s;
+    }
+
+    .header-fixed.header-bubble-hidden .search-bubble-full {
+        /* léger dépassement vers le haut = effet bulle à la réapparition */
+        opacity: 0;
+        transform: translateY(-6px) scale(0.985);
+        pointer-events: none;
+        visibility: hidden;
+        /* visibility ne bascule qu'après le fondu (sinon disparition sèche
+           au masquage et réapparition retardée de 320ms au retour) */
+        transition-delay: 0s, 0s, 320ms;
+    }
+}
+
+/* Variante « réduction du mouvement » du bloc desktop ci-dessus :
+   bascule instantanée, aucune interpolation. */
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+    .header-fixed,
+    .search-bubble-full,
+    #quickFilters {
+        transition: none !important;
+    }
+    .header-fixed.header-bubble-hidden .search-bubble-full {
+        transition-delay: 0s;
+    }
+}
+
+@media (min-width: 1280px) {
+    #productsGrid {
+        grid-template-columns: repeat(5, 1fr) !important;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════════
+       NRJ-DES (Exaucé) — chips filtres rapides sur la rangée 1 du header PC,
+       juste à droite du logo « NRJ Marketplace ».
+
+       Pourquoi 1280px : à 1024px il ne reste que ~957px utiles, insuffisant
+       pour tenir logo + chips + recherche ≥ 320px + actions sur une ligne.
+       À partir de 1280px la grille de la rangée 1 réserve 486px à gauche
+       (logo 118px + écart 14px + chips compactes ~353px) et la recherche ne
+       descend jamais sous 320px. Entre 1024 et 1279px, ce bloc ne s'applique
+       pas : les chips restent dans leur rangée actuelle (repli propre) et le
+       mobile < 1024px reste strictement inchangé (ce fichier y est
+       display:none).
+
+       Pourquoi position:absolute : ZÉRO changement DOM. #quickFilters reste
+       enfant de .header-fixed tel quel dans le HTML ; il sort simplement du
+       flux, donc la rangée chips actuelle se referme et le header devient
+       plus bas. Le spacer suit tout seul : smart-header.js observe
+       #headerFixed via un ResizeObserver et répercute offsetHeight sur
+       #headerSpacer et --header-height. C'est voulu.
+
+       position:absolute (et z-index:3) l'emportent sur
+       .header-fixed > * { position:relative; z-index:1 } de base.css car
+       #quickFilters est un ID (spécificité supérieure). z-index:3 place les
+       chips au-dessus de .search-bubble-full (z-index:2, qui contient
+       #searchDropdown à z-index:300 dans son propre contexte d'empilement) et
+       sans conflit avec .subcategory-bubbles (top:100%, sous le header, aucun
+       chevauchement géométrique avec top:12px). Les chips restent cliquables.
+       ═════════════════════════════════════════════════════════════════════════ */
+
+    /* Rangée 1 : 486px réservés à gauche (logo + chips), recherche ≥ 320px.
+       width:100% : sans lui, la grille se resserre en fit-content (colonnes
+       fixe/1fr/auto) et tout le bloc glisse de ~11px vers le centre, ce qui
+       réduisait l'écart logo/chips à 4px au lieu des 14px visés (mesuré). */
+    .search-bubble-full {
+        width: 100%;
+        grid-template-columns: 486px minmax(320px, 1fr) auto;
+        gap: 0.75rem;
+    }
+
+    /* #quickFilters : rangée 1, juste à droite du logo, hors du flux (zéro DOM). */
+    #quickFilters {
+        position: absolute;        /* bloc conteneur : .header-fixed (position: fixed) */
+        top: 12px;                 /* chips 44px alignées verticalement avec les actions */
+        left: calc((100% - var(--nrj-content-max)) / 2 + var(--nrj-page-gutter) + 132px);
+                                   /* 100% = largeur du header fixe ; (100% - 1240)/2 =
+                                      marge gauche du contenu centré ; + gouttière page ;
+                                      + 132px = logo 118px + écart 14px */
+        width: max-content;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        justify-content: flex-start;
+        overflow: visible;
+        z-index: 3;                /* au-dessus de .search-bubble-full (z-index:2) */
+        gap: 0.35rem;              /* chips compactes sur une ligne */
+        /* Fondu bulle : même traitement que .search-bubble-full au repli
+           (≥1280px seulement : les chips sont sorties du flux sur la rangée 1). */
+        transition: opacity 240ms ease,
+                    transform 320ms cubic-bezier(0.34, 1.25, 0.64, 1),
+                    visibility 0s linear;
+        transition-delay: 0s, 0s, 0s;
+    }
+
+    .header-fixed.header-bubble-hidden #quickFilters {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.985);
+        pointer-events: none;
+        visibility: hidden;
+        /* visibility ne bascule qu'après le fondu (sinon disparition sèche
+           au masquage et réapparition retardée de 320ms au retour) */
+        transition-delay: 0s, 0s, 320ms;
+    }
+
+    #quickFilters .filter-chip {
+        padding: 0.35rem 0.65rem;
+        font-size: 0.72rem;
+        /* min-height 44px (cible tactile) : conservé, appliqué par filters.css
+           (var(--nrj-control-min)) ; aucune couleur touchée. */
+    }
+
+    /* Actions légèrement compactes pour laisser respirer la recherche. */
+    .header-actions-desktop {
+        gap: 0.55rem;
+    }
+    .header-action-btn {
+        padding: 0 0.75rem;
+    }
+}
+
+@media (min-width: 1600px) {
+    #productsGrid {
+        grid-template-columns: repeat(6, 1fr) !important;
+    }
+}
