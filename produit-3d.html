@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Prototype NRJ Marketplace : fiche produit en 3D interactive, modèle généré par Sculta et affiché en 3D web (Three.js).">
+  <title>NRJ Marketplace • Produit en 3D (prototype)</title>
+  <link rel="stylesheet" href="/src/css/components/produit-3d.css">
+  <!-- Prototype : Three.js chargé depuis un CDN pour éviter de toucher
+       package.json/package-lock. TODO production : dépendance npm "three"
+       + import dynamique pour ne charger la 3D que sur les fiches concernées. -->
+  <script type="importmap">
+    {"imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }}
+  </script>
+</head>
+<body>
+  <header class="p3d-header">
+    <a href="/" class="p3d-logo">NRJ <span>MARKETPLACE</span></a>
+    <span class="p3d-badge">PROTOTYPE 3D</span>
+  </header>
+
+  <main class="p3d-main">
+    <section class="p3d-card p3d-viewer-card">
+      <canvas id="p3d-scene" aria-label="Modèle 3D interactif du produit"></canvas>
+      <p class="p3d-hint">Fais tourner le produit · pince ou molette pour zoomer</p>
+      <p class="p3d-fallback" id="p3d-fallback" hidden>
+        La 3D n'a pas pu se charger sur cet appareil.
+        <a href="/">Retour au catalogue</a> pour voir les photos du produit.
+      </p>
+    </section>
+
+    <section class="p3d-card">
+      <span class="p3d-badge">VUE 3D INTERACTIVE</span>
+      <h1>Smartphone NRJ X1 — 256 Go</h1>
+      <p class="p3d-sub">Écran 6,7" · Triple caméra · 5G</p>
+      <p class="p3d-price">189 000 FCFA <span class="p3d-old">240 000 FCFA</span></p>
+      <p class="p3d-sub">Couleur : <strong id="p3d-color-name">Noir titane</strong></p>
+      <div class="p3d-colors" id="p3d-colors"></div>
+      <a class="p3d-btn p3d-btn-whatsapp" href="https://wa.me/?text=Bonjour%20NRJ%2C%20je%20veux%20le%20Smartphone%20NRJ%20X1%20256%20Go" target="_blank" rel="noopener">Commander sur WhatsApp</a>
+      <a class="p3d-btn" href="/">Retour au catalogue</a>
+      <p class="p3d-note">
+        Prototype : modèle 3D généré par Sculta en ~0,23 s (53 Ko),
+        affiché en 3D web (Three.js / WebGL). Prix et produit fictifs,
+        pour démonstration uniquement.
+      </p>
+    </section>
+  </main>
+
+  <script type="module" src="/src/js/features/product3d/produit-3d.js"></script>
+</body>
+</html>

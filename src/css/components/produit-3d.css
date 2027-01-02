@@ -1,0 +1,81 @@
+/* Prototype fiche produit 3D — page autonome, aucun impact sur le catalogue. */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  background: #f4f5f7;
+  color: #16181d;
+}
+.p3d-header {
+  background: #16181d;
+  color: #fff;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.p3d-logo { color: #fff; text-decoration: none; font-weight: 800; letter-spacing: .5px; }
+.p3d-logo span { color: #ffb020; }
+.p3d-badge {
+  display: inline-block;
+  background: #ffb020;
+  color: #16181d;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 99px;
+}
+.p3d-main {
+  max-width: 980px;
+  margin: 24px auto;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 24px;
+}
+@media (max-width: 720px) { .p3d-main { grid-template-columns: 1fr; } }
+.p3d-card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .07);
+}
+#p3d-scene {
+  width: 100%;
+  height: 440px;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #eceef3, #f8f9fb);
+}
+#p3d-scene:active { cursor: grabbing; }
+.p3d-hint, .p3d-note { font-size: 12px; color: #6b7280; }
+.p3d-hint { text-align: center; margin: 8px 0 0; }
+.p3d-fallback { color: #b91c1c; font-size: 14px; }
+.p3d-card h1 { font-size: 22px; margin: 10px 0 4px; }
+.p3d-sub { color: #6b7280; font-size: 14px; }
+.p3d-price { font-size: 28px; font-weight: 800; margin: 16px 0 2px; }
+.p3d-old { color: #9ca3af; text-decoration: line-through; font-size: 15px; font-weight: 400; }
+.p3d-colors { display: flex; gap: 10px; margin: 14px 0; }
+.p3d-swatch {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  outline: 2px solid #e5e7eb;
+  cursor: pointer;
+  padding: 0;
+}
+.p3d-swatch.active { outline-color: #16181d; }
+.p3d-btn {
+  display: block;
+  text-align: center;
+  padding: 14px;
+  border-radius: 12px;
+  background: #16181d;
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+  margin-top: 10px;
+}
+.p3d-btn-whatsapp { background: #25d366; }
