@@ -325,8 +325,8 @@
       "driveMd5": "e110104578fac3b4a7596201ea2df148"
     },
     "index.html": {
-      "githubSha": "2995e81abc65b8320c230fa9a9ac2c4e52cc68f3",
-      "driveMd5": "521cf27ccd4fd472fc50f0c81f2c9c55"
+      "githubSha": "eccaa1b5891be820563e16c9bdd85a3eb6414be7",
+      "driveMd5": "11a9e5c847fdc5a90e30fe8bfd7f5f05"
     },
     "package-lock.json": {
       "githubSha": "f0db4eab8ee4f3b466ef4c79466d10d7a6c9dc4f",
@@ -592,6 +592,10 @@
       "githubSha": "6193344606b9bae10d26d035064e9a1231555b15",
       "driveMd5": "39dd8d7ce924ab8f5c3e829ed305c8a1"
     },
+    "src/css/components/header-desktop.css": {
+      "githubSha": "0f532a5fb5d25c34064fb45fe6db42f5c53f8e52",
+      "driveMd5": "c3172bcbd3fe9d6efeabed142d25fb36"
+    },
     "src/css/components/load-more.css": {
       "githubSha": "660a48883515eeb373ec255b4c41f292e3fa74be",
       "driveMd5": "02c6b7ab00e9d3086ca7a557820f1c5e"
@@ -629,8 +633,8 @@
       "driveMd5": "bf77ae47d469972db2d631acefb55b6d"
     },
     "src/css/main.css": {
-      "githubSha": "a3d14ce4f48e56a1e6437e99be02dc4737c865df",
-      "driveMd5": "e9abaca37c834208181f52394d4eb914"
+      "githubSha": "7e720700f99daf63a052837cbb1c7c867f0168cc",
+      "driveMd5": "7051692cbf2901830075bd6ed9bd6c46"
     },
     "src/css/themes/fluo-theme.css": {
       "githubSha": "62ce0f319e741ec1644bdac8e7a60815b0f4d3b3",
@@ -733,12 +737,12 @@
       "driveMd5": "bbb3135b50d2207894aca024f2e733ba"
     },
     "src/js/features/app/search-bar-bindings.js": {
-      "githubSha": "1fa9cf54775d56df466c6949541aee2b8d3152b1",
-      "driveMd5": "81b2687dc9202141b6fa654ed2678cc9"
+      "githubSha": "d1d8463bbf14ef0b1edf8a94393bbf65c4a23be2",
+      "driveMd5": "91fa6d9e077dd74c4b2abca04cbd9f19"
     },
     "src/js/features/app/smart-header.js": {
-      "githubSha": "ff36f35fca7ef07647e7e9ba6e849c29268adae7",
-      "driveMd5": "c38785d2b0cfa48a7af668de4a192b01"
+      "githubSha": "b62c11ff7d8598a3a0e6a44231834c34431ec0f3",
+      "driveMd5": "36ffdfaf5ecb5f421d8690adf583d9bf"
     },
     "src/js/features/app/subcategory-collapse.js": {
       "githubSha": "ae161bb6402e0ef91132443828d63759113ca0e5",
@@ -785,8 +789,8 @@
       "driveMd5": "869d3848ab984f7bd40384d3fe0a85e7"
     },
     "src/js/features/catalogue/render-product-card.js": {
-      "githubSha": "1f15f292d70e5b53a0114e82c0223c6fba5ebc30",
-      "driveMd5": "af7dd56bcf613314c6d5d025fb3405c2"
+      "githubSha": "9da440c5d57297ec62b639e6b332d6248136cb21",
+      "driveMd5": "9c8ad02654e7b573d29c9ce51ffecd99"
     },
     "src/js/features/chat/admin-chat.js": {
       "githubSha": "4073b7f071cc6a40a1305b99c981b1201bc3ec5a",
@@ -1521,5 +1525,5 @@
       "driveMd5": "80d2a92f245667fbf5a8de53ceba0af1"
     }
   },
-  "updatedAt": "2027-01-02T09:09:00.530Z"
+  "updatedAt": "2027-01-02T09:29:17.139Z"
 }
