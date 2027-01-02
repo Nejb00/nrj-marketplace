@@ -14,6 +14,8 @@ import { cancelDirectPurchase } from '../../services/direct-purchase.js';
 import { startMobileMoneyPayment, initMobileMoneyPaymentUi } from '../../services/payment/mobile-money-checkout.js';
 import { openProductModal, closeProductModal } from '../product/modal-render.js';
 import { fetchProductDetailsShared } from '../product/modal-state.js';
+import { getProductGalleryForSelection } from '../../services/product-variants-media.js';
+import { preloadImage } from '../../utils/images.js';
 import { openEditModal } from '../product/product-edit-form.js';
 import { updateProduct } from '../product/product-edit-save.js';
 import { hideSearchDropdown } from '../../services/search-dropdown.js';
@@ -85,7 +87,9 @@ document.addEventListener('click', e => {
    préfetch sur les boutons d'action de la carte. Aucun tracking au
    pointerdown : le suivi (trackPopularity/trackView…) a lieu à l'ouverture.
    Le cache de promesses est partagé avec openProductModal → pas de double
-   requête quand le clic suit le tap. */
+   requête quand le clic suit le tap.
+   Préchargement carrousel : dès pointerdown, précharge les URLs modal des
+   images galerie connues du catalogue (max 6, dédupliqué via Set module). */
 document.addEventListener('pointerdown', (e) => {
     const card = e.target.closest('.product-card, .rec-card');
     if (!card) return;
@@ -97,7 +101,24 @@ document.addEventListener('pointerdown', (e) => {
     card.addEventListener('pointerup', release, { once: true });
     card.addEventListener('pointercancel', release, { once: true });
     card.addEventListener('pointerleave', release, { once: true });
+
+    // 1. Préfetch détail produit (existant)
     void fetchProductDetailsShared(pid);
+
+    // 2. Préchargement carrousel : images galerie du produit catalogue
+    const p = state.products.find((pr) => pr.id === pid);
+    if (p) {
+        // Récupérer la galerie pour la sélection par défaut (couleur/taille non spécifiées)
+        const gallery = getProductGalleryForSelection(p);
+        const urls = gallery.map((media) => media.url).filter(Boolean);
+        // Borné à max 6 images, dédupliqué via preloadImage (Set module-level)
+        const limitedUrls = urls.slice(0, 6);
+        limitedUrls.forEach((url, idx) => {
+            // Première image : priorité high (pour l'upgrade héro), autres : low
+            const priority = idx === 0 ? 'high' : 'low';
+            void preloadImage(url, 800, 1200, 'contain', { priority });
+        });
+    }
 });
 
 document.getElementById('modalCloseBtn')?.addEventListener('click', () => { if (state.modalOpen) closeProductModal(); });

@@ -43,7 +43,7 @@ export { closeProductModal } from './modal-actions.js';
  *   cours (couleur/taille/quantités) si elle reste valide, au lieu de
  *   réinitialiser brutalement
  */
-function renderProduct(p, { initialSelection = null, showSkeleton = false, preserveSelection = false, deferOptionsPanel = false } = {}) {
+function renderProduct(p, { initialSelection = null, showSkeleton = false, preserveSelection = false, deferOptionsPanel = false, initialCardImgUrl = null } = {}) {
     // ── Sélection ──
     // À l'ouverture : sélection issue de l'appelant (panier, fiche liée…).
     // En enrichissement à chaud : on préserve sT/sC de l'utilisateur s'ils
@@ -139,7 +139,7 @@ function renderProduct(p, { initialSelection = null, showSkeleton = false, prese
     // En enrichissement, ne pas faire sauter le carrousel si l'utilisateur
     // a déjà fait défiler les images pendant le chargement.
     const prevScrollLeft = preserveSelection && modalCtx.sc ? modalCtx.sc.scrollLeft : 0;
-    buildCarousel();
+    buildCarousel({ initialCardImgUrl, preserveScroll: preserveSelection });
     if (prevScrollLeft > 0 && modalCtx.sc) modalCtx.sc.scrollLeft = prevScrollLeft;
     updateTotal();
     if (deferOptionsPanel) {
@@ -229,6 +229,10 @@ export async function openProductModal(pid, initialSelection = null, originEl = 
             : originEl.querySelector('img')
         : null;
 
+    // URL de l'image carte (thumb 300x400 cover) pour peinture instantanée première slide
+    // Seulement si la première image galerie == image principale du produit
+    const cardImgUrl = originImg ? originImg.src : null;
+
     const useHero = !!originEl && !!originImg && !isVideoFirst;
     const modal = document.getElementById('productModal');
     const findTargetImg = () => {
@@ -241,7 +245,7 @@ export async function openProductModal(pid, initialSelection = null, originEl = 
     // Rendu complet de la fiche : exécuté dans le callback de la View
     // Transition si héros, sinon directement (repli).
     const applyUpdate = () => {
-        renderProduct(displayProduct, { initialSelection, showSkeleton, deferOptionsPanel: !fullProductCached });
+        renderProduct(displayProduct, { initialSelection, showSkeleton, deferOptionsPanel: !fullProductCached, initialCardImgUrl: cardImgUrl });
         openModalUI(p);
         // Le nom 'nrj-hero' quitte l'image source et rejoint l'image cible
         // (première image du carrousel fiche) dans ce même callback :
@@ -268,7 +272,7 @@ export async function openProductModal(pid, initialSelection = null, originEl = 
         // absente / non chargée / hors viewport, slide vidéo, transition déjà
         // en cours) : comportement actuel, feuille et modale raccourcies
         // à 280 ms en base CSS.
-        renderProduct(displayProduct, { initialSelection, showSkeleton, deferOptionsPanel: !fullProductCached });
+        renderProduct(displayProduct, { initialSelection, showSkeleton, deferOptionsPanel: !fullProductCached, initialCardImgUrl: cardImgUrl });
         openModalUI(p);
     }
 
@@ -296,6 +300,7 @@ export async function openProductModal(pid, initialSelection = null, originEl = 
         if (generation !== currentModalGeneration()) return;
 
         if (fullProduct) {
+            // Enrichissement : pas d'initialCardImgUrl (le carrousel réutilise les nœuds si galerie inchangée)
             renderProduct(fullProduct, { preserveSelection: true });
         } else {
             // Détail indisponible : rendre le panneau d'options avec les

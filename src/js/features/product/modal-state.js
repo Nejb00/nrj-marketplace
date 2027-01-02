@@ -15,7 +15,11 @@ export const productDetailsCache = new Map();
  *  entre deux taps rapides). */
 export let modalGeneration = 0;
 export function nextModalGeneration() {
-    return ++modalGeneration;
+    ++modalGeneration;
+    // Miroir fenêtre lu par utils/images.js (garde anti-course upgrade image)
+    // sans créer de cycle d'import modal-state <-> images.
+    if (typeof window !== 'undefined') window.nrjModalGeneration = modalGeneration;
+    return modalGeneration;
 }
 export function currentModalGeneration() {
     return modalGeneration;
