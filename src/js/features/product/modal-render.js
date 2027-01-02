@@ -14,6 +14,7 @@ import {
     nextModalGeneration,
     currentModalGeneration,
     fetchProductDetailsShared,
+    setModalHistoryPushed,
 } from './modal-state.js';
 import { buildCarousel } from './modal-carousel.js';
 import { updateTotal } from './modal-total.js';
@@ -161,14 +162,36 @@ function renderProduct(p, { initialSelection = null, showSkeleton = false, prese
     }
 }
 
-function openModalUI(p) {
+function openModalUI(p, isDeepLink = false) {
     document.getElementById('productModal').classList.add('open');
     document.getElementById('productModal').setAttribute('aria-hidden', 'false');
     document.getElementById('stickyBottomBar').classList.add('visible');
-    if (!state.modalOpen) {
-        history.replaceState({ modalOpen: true }, '', `?id=${p.id}`);
+    
+    const modalAlreadyOpen = state.modalOpen;
+    const isSameProduct = state.currentProductId === p.id;
+    
+    // Historique : pushState unique par session, replaceState si déjà ouvert sur ce produit
+    // Deep link (boot depuis ?id=) : on n'ajoute pas d'entrée historique, le retour
+    // navigateur standard fonctionnera (pas de piège)
+    if (!modalAlreadyOpen) {
+        // Première ouverture : push une entrée d'historique (sauf deep link)
+        if (!isDeepLink) {
+            history.pushState({ modalOpen: true, productId: p.id }, '', `?id=${p.id}`);
+            setModalHistoryPushed(true);
+        } else {
+            // Deep link : pas d'entrée ajoutée, le retour sort normalement ;
+            // la fermeture manuelle nettoiera l'URL en replaceState.
+            setModalHistoryPushed(false);
+        }
         state.modalOpen = true;
+        state.currentProductId = p.id;
+    } else if (!isSameProduct) {
+        // Ouverture d'un autre produit pendant que la fiche est déjà ouverte
+        // replaceState pour ne pas empiler d'entrées fantômes
+        history.replaceState({ modalOpen: true, productId: p.id }, '', `?id=${p.id}`);
+        state.currentProductId = p.id;
     }
+    // Si même produit, on garde l'entrée existante (pas de push/replace)
 }
 
 /**
@@ -200,7 +223,7 @@ function showDescriptionError(pid, generation) {
     }, { once: true });
 }
 
-export async function openProductModal(pid, initialSelection = null, originEl = null) {
+export async function openProductModal(pid, initialSelection = null, originEl = null, isDeepLink = false) {
     let p = state.products.find((pr) => pr.id === pid);
     if (!p) return;
 
@@ -249,7 +272,7 @@ export async function openProductModal(pid, initialSelection = null, originEl = 
     // Transition si héros, sinon directement (repli).
     const applyUpdate = () => {
         renderProduct(displayProduct, { initialSelection, showSkeleton, deferOptionsPanel: !fullProductCached, initialCardImgUrl: cardImgUrl });
-        openModalUI(p);
+        openModalUI(p, isDeepLink);
         // Le nom 'nrj-hero' quitte l'image source et rejoint l'image cible
         // (première image du carrousel fiche) dans ce même callback :
         // jamais deux éléments nommés dans le nouvel état.
@@ -276,7 +299,7 @@ export async function openProductModal(pid, initialSelection = null, originEl = 
         // en cours) : comportement actuel, feuille et modale raccourcies
         // à 280 ms en base CSS.
         renderProduct(displayProduct, { initialSelection, showSkeleton, deferOptionsPanel: !fullProductCached, initialCardImgUrl: cardImgUrl });
-        openModalUI(p);
+        openModalUI(p, isDeepLink);
     }
 
     // 2. Tracking et recommandations hors chemin critique, après la

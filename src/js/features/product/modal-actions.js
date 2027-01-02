@@ -8,12 +8,12 @@ import { trackPopularity } from '../../api/api.js';
 import { toggleFavorite } from '../../services/favorites.js';
 import { addToCart } from '../../services/cart-actions.js';
 import { openChat } from '../chat/chat-ui.js';
-import { modalCtx, nextModalGeneration } from './modal-state.js';
+import { modalCtx, nextModalGeneration, consumeModalHistoryPushed, armIgnoreNextPopstate } from './modal-state.js';
 import { closeOptionsPanel, initOptionsPanel, openOptionsPanel } from './modal-options-sheet.js';
 import { pauseModalVideos } from './modal-carousel.js';
 import { runHeroClose, findOriginImg, setSkipHeroClose, consumeSkipHeroClose, HERO_NAME } from './modal-hero-transition.js';
 
-/* Drag-to-close de la poignée : glissement actuel, jamais de héros. */
+/* Drag-to-dismiss : voir setupSheetDrag en bas de fichier. */
 
 export function bindHeaderActions(p, uPrice, moq) {
     // Favori ❤️
@@ -64,7 +64,34 @@ export function bindStickyActions({ initPanel = true } = {}) {
         };
     }
 }
-export async function closeProductModal() {
+/**
+ * Ferme la fiche produit.
+ * @param {boolean} fromPopstate - Si true, la fermeture est déclenchée par popstate (retour navigateur).
+ *   Dans ce cas, on consomme l'entrée historique sans re-pousser ni replaceState destructeur.
+ */
+export async function closeProductModal(fromPopstate = false) {
+    if (!state.modalOpen) return;
+    // Synchronisation historique, une seule fois par fermeture :
+    // - retour navigateur (popstate) : l'entrée fiche est déjà dépilée,
+    //   l'URL d'avant (accueil/recherche) est restaurée par le navigateur.
+    // - fermeture manuelle avec entrée poussée : history.back() gardé
+    //   consomme l'entrée, le popstate résultant est ignoré, et le retour
+    //   suivant depuis l'accueil quitte normalement (pas de piège).
+    // - deep link sans entrée poussée : simple nettoyage d'URL.
+    let historySynced = false;
+    const syncHistory = () => {
+        if (historySynced) return;
+        historySynced = true;
+        const pushed = consumeModalHistoryPushed();
+        if (fromPopstate) return;
+        if (pushed) {
+            armIgnoreNextPopstate();
+            history.back();
+        } else {
+            history.replaceState({}, '', window.location.pathname);
+        }
+    };
+
     const doHero = !consumeSkipHeroClose();
 
     const modal = document.getElementById('productModal');
@@ -78,8 +105,7 @@ export async function closeProductModal() {
         modal.setAttribute('aria-hidden', 'true');
         document.getElementById('stickyBottomBar').classList.remove('visible');
         state.modalOpen = false;
-        history.replaceState({}, '', window.location.pathname);
-        // Nouvelle génération : tout rendu réseau en cours pour cette fiche est abandonné.
+        syncHistory();
         nextModalGeneration();
     };
 
@@ -104,7 +130,7 @@ export async function closeProductModal() {
                     modal.setAttribute('aria-hidden', 'true');
                     document.getElementById('stickyBottomBar').classList.remove('visible');
                     state.modalOpen = false;
-                    history.replaceState({}, '', window.location.pathname);
+                    syncHistory();
                     nextModalGeneration();
                     // Le nom 'nrj-hero' quitte l'image fiche et rejoint
                     // l'image de la carte d'origine dans ce même callback.
@@ -125,46 +151,116 @@ export async function closeProductModal() {
     }
 }
 
-/* ═══ iOS sheet : glisser la poignée vers le bas pour fermer ═════════════
-   Amélioration progressive : sans tactile (desktop), le bouton retour reste. */
+/* ═══ Drag-to-dismiss façon galerie iOS ═══════════════════════════════
+   Attraper la poignée ou l'image (feuille en haut de son scroll), pousser
+   vers le bas : la fiche suit le doigt, le fond s'éclaircit, léger scale.
+   Au-delà du seuil ou en flick : fermeture (héros inverse si origine
+   connue). En dessous : retour élastique en place. Le swipe horizontal
+   du carrousel et le scroll du contenu restent natifs : décision de
+   direction après ~10 px, touch-action: pan-x sur le carrousel. */
 (function setupSheetDrag() {
     const modal = document.getElementById('productModal');
     const sheet = modal ? modal.querySelector('.modal-sheet') : null;
     const handle = document.getElementById('sheetHandle');
+    const carousel = document.getElementById('modalCarouselScroll');
     if (!modal || !sheet || !handle) return;
 
-    let startY = 0, dy = 0, dragging = false;
-    sheet.style.transition = '';
+    const CLOSE_DISTANCE = 120;      // px de glissement pour fermer
+    const FLICK_VELOCITY = 0.55;     // px/ms, avec au moins 40 px parcourus
+    const DIRECTION_LOCK = 10;       // px avant de trancher la direction
+    const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    handle.addEventListener('touchstart', (e) => {
-        dragging = true;
-        startY = e.touches[0].clientY;
-        sheet.style.transition = 'none';
-    }, { passive: true });
+    let pointerId = null;
+    let startX = 0, startY = 0, startTime = 0;
+    let dy = 0;
+    let mode = 'idle'; // idle | pending | dragging | rejected
+    let fromHandle = false;
 
-    sheet.addEventListener('touchmove', (e) => {
-        if (!dragging) return;
-        dy = e.touches[0].clientY - startY;
-        const eased = dy <= 60 ? dy : 60 + (dy - 60) * 0.55;
-        sheet.style.transform = `translateY(${eased}px)`;
-    }, { passive: true });
+    function applyDrag(y) {
+        const progress = Math.min(1, y / 320);
+        const scale = reducedMotion() ? 1 : 1 - progress * 0.04;
+        sheet.style.transform = `translateY(${y}px) scale(${scale})`;
+        modal.style.backgroundColor = `rgba(8, 8, 14, ${(0.55 * (1 - progress)).toFixed(3)})`;
+    }
 
-    handle.addEventListener('touchend', () => {
-        if (!dragging) return;
-        dragging = false;
+    function clearDragStyles() {
+        sheet.style.transform = '';
         sheet.style.transition = '';
-        if (dy > 110) {
-            sheet.style.transform = '';    // glisse vers le bas (transition CSS)
-            setSkipHeroClose(true);        // drag-to-close garde son glissement, sans héros
-            closeProductModal();
-        } else {
-            sheet.style.transform = '';    // rebond retour position
-        }
-    }, { passive: true });
+        modal.style.backgroundColor = '';
+    }
 
-    // Sécurité : si la modale se ferme autrement, réinitialiser la feuille
+    function reset() {
+        pointerId = null;
+        dy = 0;
+        mode = 'idle';
+        fromHandle = false;
+    }
+
+    function onPointerDown(e) {
+        if (!state.modalOpen || pointerId !== null) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const inHandle = handle.contains(e.target);
+        const inCarousel = carousel && carousel.contains(e.target);
+        if (!inHandle && !inCarousel) return;
+        // Depuis l'image : seulement si la feuille est en haut de son
+        // scroll, sinon le geste appartient au défilement du contenu.
+        if (!inHandle && sheet.scrollTop > 0) return;
+        pointerId = e.pointerId;
+        fromHandle = inHandle;
+        startX = e.clientX;
+        startY = e.clientY;
+        startTime = performance.now();
+        dy = 0;
+        mode = 'pending';
+    }
+
+    function onPointerMove(e) {
+        if (e.pointerId !== pointerId || mode === 'idle' || mode === 'rejected') return;
+        const dx = e.clientX - startX;
+        const deltaY = e.clientY - startY;
+        if (mode === 'pending') {
+            if (Math.abs(dx) < DIRECTION_LOCK && Math.abs(deltaY) < DIRECTION_LOCK) return;
+            if (Math.abs(dx) > Math.abs(deltaY)) { mode = 'rejected'; return; } // carrousel
+            if (deltaY <= 0 && !fromHandle) { mode = 'rejected'; return; }      // scroll contenu
+            mode = 'dragging';
+            sheet.style.transition = 'none';
+            try { sheet.setPointerCapture(pointerId); } catch { /* capture optionnelle */ }
+        }
+        dy = Math.max(0, deltaY);
+        if (e.cancelable) e.preventDefault();
+        applyDrag(dy);
+    }
+
+    function finishDrag(e, cancelled) {
+        if (e.pointerId !== pointerId) return;
+        const wasDragging = mode === 'dragging';
+        const velocity = dy / Math.max(1, performance.now() - startTime);
+        const shouldClose = wasDragging && !cancelled &&
+            (dy > CLOSE_DISTANCE || (dy > 40 && velocity > FLICK_VELOCITY));
+        reset();
+        if (!wasDragging) return;
+        if (shouldClose) {
+            clearDragStyles();
+            closeProductModal();
+        } else if (reducedMotion()) {
+            clearDragStyles();
+        } else {
+            sheet.style.transition = 'transform 0.32s cubic-bezier(0.22, 1.18, 0.36, 1)';
+            sheet.style.transform = 'translateY(0) scale(1)';
+            modal.style.transition = 'background-color 0.32s ease';
+            modal.style.backgroundColor = '';
+            setTimeout(() => { clearDragStyles(); modal.style.transition = ''; }, 340);
+        }
+    }
+
+    sheet.addEventListener('pointerdown', onPointerDown);
+    sheet.addEventListener('pointermove', onPointerMove, { passive: false });
+    sheet.addEventListener('pointerup', (e) => finishDrag(e, false));
+    sheet.addEventListener('pointercancel', (e) => finishDrag(e, true));
+
+    // Sécurité : fermeture par une autre voie pendant un drag.
     const mo = new MutationObserver(() => {
-        if (!modal.classList.contains('open')) sheet.style.transform = '';
+        if (!modal.classList.contains('open')) { clearDragStyles(); reset(); }
     });
     mo.observe(modal, { attributes: true, attributeFilter: ['class'] });
 })();

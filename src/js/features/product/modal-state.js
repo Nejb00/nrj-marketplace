@@ -25,6 +25,25 @@ export function currentModalGeneration() {
     return modalGeneration;
 }
 
+// Historique fiche : une entrée pushState par session de fiche (sauf deep
+// link au boot). Fermeture manuelle = history.back() gardé par
+// ignoreNextPopstate pour consommer l'entrée sans re-fermer ; fermeture
+// par retour navigateur = popstate, l'entrée est déjà consommée.
+let _modalHistoryPushed = false;
+let _ignoreNextPopstate = false;
+export function setModalHistoryPushed(value) { _modalHistoryPushed = !!value; }
+export function consumeModalHistoryPushed() {
+    const val = _modalHistoryPushed;
+    _modalHistoryPushed = false;
+    return val;
+}
+export function armIgnoreNextPopstate() { _ignoreNextPopstate = true; }
+export function consumeIgnoreNextPopstate() {
+    const val = _ignoreNextPopstate;
+    _ignoreNextPopstate = false;
+    return val;
+}
+
 /**
  * Cache de promesses partagé des détails produit.
  * Le prefetch (click-delegation) et l'ouverture (modal-render) réutilisent

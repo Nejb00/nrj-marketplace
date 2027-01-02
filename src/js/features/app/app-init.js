@@ -78,7 +78,11 @@ async function init() {
       switchToSearchView(searchParam);
     } else if (idParam) {
       const p = state.products.find(pr => pr.id === parseInt(idParam));
-      if (p) openProductModal(parseInt(idParam));
+      if (p) {
+        // Deep link ?id= au boot : pas de pushState (isDeepLink), le retour
+        // navigateur sort normalement, pas de piège historique.
+        openProductModal(parseInt(idParam), null, null, true);
+      }
     }
   } catch (err) {
     console.error('Erreur initiale:', err);

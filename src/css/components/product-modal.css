@@ -98,6 +98,12 @@
     touch-action: none;
 }
 .sheet-handle:active { cursor: grabbing; }
+/* Zone d'attrape tactile élargie sans changer le visuel de la poignée */
+.sheet-handle::after {
+    content: '';
+    position: absolute;
+    inset: -16px -40px;
+}
 
 /* iPad/desktop : feuille centrée, flottante */
 @media (min-width: 768px) {

@@ -14,6 +14,7 @@ import { cancelDirectPurchase } from '../../services/direct-purchase.js';
 import { startMobileMoneyPayment, initMobileMoneyPaymentUi } from '../../services/payment/mobile-money-checkout.js';
 import { openProductModal, closeProductModal } from '../product/modal-render.js';
 import { fetchProductDetailsShared } from '../product/modal-state.js';
+import { consumeIgnoreNextPopstate } from '../product/modal-state.js';
 import { getProductGalleryForSelection } from '../../services/product-variants-media.js';
 import { preloadImage, modalVariantFor, connectionCap, getConnection } from '../../utils/images.js';
 import { openEditModal } from '../product/product-edit-form.js';
@@ -132,8 +133,11 @@ document.addEventListener('pointerdown', (e) => {
 document.getElementById('modalCloseBtn')?.addEventListener('click', () => { if (state.modalOpen) closeProductModal(); });
 
 window.addEventListener('popstate', (e) => {
+  // Fermeture manuelle : l'entrée fiche vient d'être consommée par
+  // history.back(), ce popstate ne doit rien re-déclencher.
+  if (consumeIgnoreNextPopstate()) return;
   if (e.state && e.state.search) switchToSearchView(state.searchViewState.query);
-  else if (state.modalOpen) closeProductModal();
+  else if (state.modalOpen) closeProductModal(true);
 });
 
 document.getElementById('modalSourcingBtn')?.addEventListener('click', () => window.open(`https://wa.me/242066271882?text=${encodeURIComponent('Bonjour NRJ Marketplace, je recherche un produit. Je peux vous envoyer une photo')}`));
